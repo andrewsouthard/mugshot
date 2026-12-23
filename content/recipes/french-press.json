@@ -2,28 +2,24 @@
   "id": "french-press",
   "name": "French Press",
   "type": "coffee",
-  "description": "A clean, low-sediment French press: long steep, skim the crust, press gently.",
+  "description": "An easy, full-bodied French press: steep, stir, and plunge for a heavy, silky mouthfeel.",
   "tags": ["immersion", "hot", "beginner"],
-  "serves": 1,
+  "serves": 2,
   "method": "immersion",
-  "equipment": ["french press", "kettle", "burr grinder", "scale", "spoon"],
-  "brew": { "waterTempC": 95, "grind": "medium-coarse" },
+  "equipment": ["french press", "kettle", "burr grinder", "scale", "spoon", "timer"],
+  "brew": { "waterTempC": 96, "grind": "medium-coarse, like kosher salt" },
   "ingredients": [
-    { "ingredient": "coffee-beans", "amount": 30, "unit": "g" },
-    { "ingredient": "water", "amount": 450, "unit": "g", "note": "just off the boil" }
+    { "ingredient": "coffee-beans", "amount": 45, "unit": "g" },
+    { "ingredient": "water", "amount": 800, "unit": "g", "note": "filtered, 205°F (96°C)" }
   ],
   "steps": [
-    { "text": "Bring {water} to a boil, plus extra for preheating." },
-    { "text": "Grind {coffee-beans} medium-coarse." },
-    { "text": "Rinse the press with hot water to preheat it, then discard the water." },
-    { "text": "Add the grounds and place the press on the scale. Tare." },
-    { "text": "Pour all the water in quickly, wetting every ground.", "target": { "ingredient": "water", "amount": 450, "unit": "g" } },
-    { "text": "Steep. Don't stir.", "timer": { "kind": "countdown", "seconds": 240, "autoStart": true } },
-    { "text": "Break the crust with a spoon and skim off the foam and floating grounds." },
-    { "text": "Let the fines settle.", "timer": { "kind": "countdown", "seconds": 300, "autoStart": true } },
-    { "text": "Insert the plunger just to the surface of the coffee. Don't press down." },
-    { "text": "Pour slowly through the screen and stop before the last bit of sludge." }
+    { "text": "Measure 45g of coffee and grind medium-coarse, like kosher salt." },
+    { "text": "Add ground coffee to the French press." },
+    { "text": "Start a timer and add 800g of hot water, wetting all grounds.", "target": { "ingredient": "water", "amount": 800, "unit": "g" } },
+    { "text": "After 30 seconds, stir the coffee with a spoon and place the lid on top (don't plunge yet).", "timer": { "kind": "countdown", "seconds": 30, "autoStart": true } },
+    { "text": "At 6:00, slowly press the plunger to the bottom of the brewer.", "timer": { "kind": "countdown", "seconds": 330, "autoStart": true } },
+    { "text": "Pour and enjoy!" }
   ],
   "illustration": null,
-  "source": { "name": "Adapted from James Hoffmann's French press technique" }
+  "source": { "name": "Counter Culture Coffee", "url": "https://counterculturecoffee.com/pages/quick-easy-french-press" }
 }

@@ -1,0 +1,28 @@
+{
+  "id": "chemex",
+  "name": "Chemex",
+  "type": "coffee",
+  "description": "A clean, bright Chemex pourover: rinse, bloom, and pour in stages for exceptional flavor clarity.",
+  "tags": ["pourover", "hot", "beginner"],
+  "serves": 2,
+  "method": "pourover",
+  "equipment": ["chemex", "chemex paper filter", "kettle", "burr grinder", "scale", "timer"],
+  "brew": { "waterTempC": 93, "grind": "medium-coarse, like kosher salt" },
+  "ingredients": [
+    { "ingredient": "coffee-beans", "amount": 45, "unit": "g" },
+    { "ingredient": "water", "amount": 750, "unit": "g", "note": "filtered, 200°F (93°C)" }
+  ],
+  "steps": [
+    { "text": "Place a Chemex paper filter in the Chemex and rinse with hot water. Discard the rinse water." },
+    { "text": "Weigh 45g coffee and grind on medium-coarse setting, like kosher salt." },
+    { "text": "Add ground coffee to the filter and shake to level the bed." },
+    { "text": "Start a timer and add 100g of water to bloom the coffee, wetting all grounds.", "target": { "ingredient": "water", "amount": 100, "unit": "g" } },
+    { "text": "Wait 30 seconds, then pour in a circular motion until reaching 200g total.", "target": { "ingredient": "water", "amount": 200, "unit": "g" }, "timer": { "kind": "countdown", "seconds": 30, "autoStart": true } },
+    { "text": "By 1:00, when water has drained ~1cm, pour in a circular motion until reaching 300g total.", "target": { "ingredient": "water", "amount": 300, "unit": "g" }, "timer": { "kind": "countdown", "seconds": 30, "autoStart": true } },
+    { "text": "Repeat every 30 seconds (or as water drains ~1cm), pouring in a circular pattern until reaching 750g total.", "target": { "ingredient": "water", "amount": 750, "unit": "g" }, "timer": { "kind": "countdown", "seconds": 30, "autoStart": true } },
+    { "text": "The coffee should finish draining by 4:00–5:00." },
+    { "text": "Remove the filter and enjoy!" }
+  ],
+  "illustration": null,
+  "source": { "name": "Counter Culture Coffee", "url": "https://counterculturecoffee.com/pages/quick-easy-chemex" }
+}
