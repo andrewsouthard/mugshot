@@ -9,19 +9,17 @@ import { StepList } from "@/components/ui/step-list";
 import { BrewSpecGrid } from "@/components/ui/stat";
 import { SpecList } from "@/components/ui/spec-list";
 import { RatioBar } from "@/components/ui/ratio-bar";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { RecipePersonal } from "@/components/recipe-personal";
 import type { ResolvedRecipe } from "@/lib/content/schema";
 import { usePreference } from "@/lib/preferences";
 import {
   partSizeMl,
+  TEMPERATURE_UNITS,
   VOLUME_DISPLAYS,
   type DisplayOptions,
   type TemperatureUnit,
   type VolumeDisplay,
 } from "@/lib/recipe/format";
-
-const TEMPERATURE_UNITS = ["C", "F"] as const;
 
 export function RecipeView({ recipe }: { recipe: ResolvedRecipe }) {
   const [servings, setServings] = useState(recipe.serves);
@@ -33,7 +31,7 @@ export function RecipeView({ recipe }: { recipe: ResolvedRecipe }) {
   const [temperature, setTemperature] = usePreference<TemperatureUnit>(
     "temperature-unit",
     TEMPERATURE_UNITS,
-    "C",
+    "F",
   );
   const options: DisplayOptions = {
     scale: servings / recipe.serves,
@@ -69,21 +67,13 @@ export function RecipeView({ recipe }: { recipe: ResolvedRecipe }) {
         </section>
         {recipe.brew && (
           <section aria-labelledby="brew">
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 id="brew" className="eyebrow">
-                Brew settings
-              </h2>
-              <UnitToggle
-                label="Temperature unit"
-                units={TEMPERATURE_UNITS}
-                value={temperature}
-                onChange={setTemperature}
-                format={(unit) => `°${unit}`}
-              />
-            </div>
+            <h2 id="brew" className="eyebrow mb-4">
+              Brew settings
+            </h2>
             <BrewSpecGrid
               recipe={recipe}
               temperature={temperature}
+              onTemperatureChange={setTemperature}
               scale={options.scale}
             />
           </section>
@@ -138,40 +128,5 @@ export function RecipeView({ recipe }: { recipe: ResolvedRecipe }) {
         <RecipePersonal recipeId={recipe.id} />
       </div>
     </div>
-  );
-}
-
-function UnitToggle<T extends string>({
-  label,
-  units,
-  value,
-  onChange,
-  format,
-}: {
-  label: string;
-  units: readonly T[];
-  value: T;
-  onChange: (unit: T) => void;
-  format: (unit: T) => string;
-}) {
-  return (
-    <ToggleGroup
-      aria-label={label}
-      variant="outline"
-      size="sm"
-      spacing={0}
-      value={[value]}
-      onValueChange={(next) => {
-        // Pressing the active unit again would leave none selected.
-        const unit = units.find((candidate) => next.includes(candidate));
-        if (unit) onChange(unit);
-      }}
-    >
-      {units.map((unit) => (
-        <ToggleGroupItem key={unit} value={unit}>
-          {format(unit)}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
   );
 }

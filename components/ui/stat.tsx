@@ -7,46 +7,65 @@ import {
   type TemperatureUnit,
 } from "@/lib/recipe/format";
 
-/** A single dial-in number. */
+/** A single dial-in number. Pass `onClick` to make it a button. */
 export function Stat({
   label,
   value,
   unit,
   emphasis,
   className,
+  onClick,
+  ariaLabel,
 }: {
   label: string;
   value: ReactNode;
   unit?: string;
   emphasis?: boolean;
   className?: string;
+  onClick?: () => void;
+  ariaLabel?: string;
 }) {
-  return (
-    <div
-      className={cn(
-        "rounded-control border px-4 py-3",
-        emphasis ? "border-brand bg-brand-wash" : "border-line bg-surface",
-        className,
-      )}
-    >
+  const classes = cn(
+    "rounded-control border px-4 py-3",
+    emphasis ? "border-brand bg-brand-wash" : "border-line bg-surface",
+    onClick &&
+      "w-full cursor-pointer text-left transition-colors hover:border-line-strong active:bg-sunken",
+    className,
+  );
+  const content = (
+    <>
       <div className="eyebrow">{label}</div>
       <div className="measure mt-1 text-2xl font-medium">
         {value}
         {unit && <span className="ml-1 text-sm opacity-60">{unit}</span>}
       </div>
-    </div>
+    </>
+  );
+  return onClick ? (
+    <button
+      type="button"
+      className={classes}
+      onClick={onClick}
+      aria-label={ariaLabel}
+    >
+      {content}
+    </button>
+  ) : (
+    <div className={classes}>{content}</div>
   );
 }
 
 /** Barista parameters: dose, water, ratio, temperature, grind. */
 export function BrewSpecGrid({
   recipe,
-  temperature = "C",
+  temperature = "F",
+  onTemperatureChange,
   scale = 1,
   className,
 }: {
   recipe: Pick<ResolvedRecipe, "brew" | "ingredients">;
   temperature?: TemperatureUnit;
+  onTemperatureChange?: (unit: TemperatureUnit) => void;
   scale?: number;
   className?: string;
 }) {
@@ -78,6 +97,15 @@ export function BrewSpecGrid({
       <Stat
         label="Temp"
         value={formatTemperature(brew.waterTempC, temperature)}
+        onClick={
+          onTemperatureChange
+            ? () => onTemperatureChange(temperature === "F" ? "C" : "F")
+            : undefined
+        }
+        ariaLabel={`Water temperature ${formatTemperature(
+          brew.waterTempC,
+          temperature,
+        )}. Switch to °${temperature === "F" ? "C" : "F"}`}
       />
       <Stat
         label="Grind"

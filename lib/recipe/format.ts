@@ -10,6 +10,7 @@ export type VolumeUnit = "oz" | "ml";
 export type VolumeDisplay = VolumeUnit | "parts";
 export const VOLUME_DISPLAYS = ["oz", "ml", "parts"] as const;
 export type TemperatureUnit = "C" | "F";
+export const TEMPERATURE_UNITS = ["F", "C"] as const;
 
 export type DisplayOptions = {
   /** Chosen servings ÷ the recipe's `serves`. */

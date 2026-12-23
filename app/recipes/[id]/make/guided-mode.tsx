@@ -53,6 +53,7 @@ import {
   quantityParts,
   scaleQuantity,
   partSizeMl,
+  TEMPERATURE_UNITS,
   VOLUME_DISPLAYS,
   renderStepText,
   stepIngredientIds,
@@ -75,10 +76,10 @@ export function GuidedMode({ recipe }: { recipe: ResolvedRecipe }) {
     VOLUME_DISPLAYS,
     "oz",
   );
-  const [temperature] = usePreference<TemperatureUnit>(
+  const [temperature, setTemperature] = usePreference<TemperatureUnit>(
     "temperature-unit",
-    ["C", "F"],
-    "C",
+    TEMPERATURE_UNITS,
+    "F",
   );
 
   useWakeLock(true);
@@ -228,6 +229,7 @@ export function GuidedMode({ recipe }: { recipe: ResolvedRecipe }) {
           session={session}
           options={options}
           temperature={temperature}
+          onTemperatureChange={setTemperature}
           onToggle={(item, checked) =>
             update((s) => ({
               ...s,
@@ -322,6 +324,7 @@ function Prep({
   session,
   options,
   temperature,
+  onTemperatureChange,
   onToggle,
   onStart,
 }: {
@@ -329,6 +332,7 @@ function Prep({
   session: Session;
   options: DisplayOptions;
   temperature: TemperatureUnit;
+  onTemperatureChange: (unit: TemperatureUnit) => void;
   onToggle: (item: string, checked: boolean) => void;
   onStart: () => void;
 }) {
@@ -404,6 +408,7 @@ function Prep({
             <BrewSpecGrid
               recipe={recipe}
               temperature={temperature}
+              onTemperatureChange={onTemperatureChange}
               scale={options.scale}
               className="mt-6"
             />
