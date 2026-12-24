@@ -3,7 +3,6 @@
   "name": "Chemex",
   "type": "coffee",
   "description": "A clean, bright Chemex pourover: rinse, bloom, and pour in stages for exceptional flavor clarity.",
-  "tags": ["pourover", "hot", "beginner"],
   "serves": 2,
   "method": "pourover",
   "equipment": ["chemex", "chemex paper filter", "kettle", "burr grinder", "scale", "timer"],

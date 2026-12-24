@@ -8,7 +8,7 @@ The same components are used throughout the app: `SiteHeader` provides the
 linked logo and mode switch, search uses `RecipeCard`, and recipe pages use
 `RecipeWorkbench`, `StepList`, `RatioBar`, `SpecList` and `BrewSpecGrid`.
 Guided mode keeps its session-based timer behavior while sharing the ingredient
-rows, glassware, progress colors and personal recipe panel. Offline and missing
+rows, glassware and progress colors. Offline and missing
 pages use the same header, typography and surfaces.
 
 ## Principles
@@ -123,7 +123,7 @@ server-safe.
 | `Stepper` _(client)_ | − n + |
 | `RecipeWorkbench` _(client)_ | `IngredientList` + servings stepper + oz/ml toggle |
 | `BrewTimer` _(client)_ | timer with a target window: grapefruit below it, green inside, amber past it |
-| `ModeSwitch` _(client)_ | Auto / Café / Bar |
+| `ModeSwitch` _(client)_ | Café / Bar override; tap the active mode again to return to auto (system) |
 
 ## Data
 

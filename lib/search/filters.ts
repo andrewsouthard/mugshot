@@ -1,6 +1,6 @@
 import type { ResolvedRecipe } from "../content/schema";
 
-export const FACETS = ["type", "method", "glass", "tag"] as const;
+export const FACETS = ["type"] as const;
 export type Facet = (typeof FACETS)[number];
 
 /** Selected values per facet. Values within a facet are OR'd, facets are AND'd. */
@@ -10,25 +10,16 @@ export type SearchState = { query: string; filters: Filters };
 
 export const FACET_LABELS: Record<Facet, string> = {
   type: "Type",
-  method: "Method",
-  glass: "Glass",
-  tag: "Tags",
 };
 
 export function emptyFilters(): Filters {
-  return { type: [], method: [], glass: [], tag: [] };
+  return { type: [] };
 }
 
 function facetValues(recipe: ResolvedRecipe, facet: Facet): string[] {
   switch (facet) {
     case "type":
       return [recipe.type];
-    case "method":
-      return [recipe.method];
-    case "glass":
-      return recipe.glass ? [recipe.glass] : [];
-    case "tag":
-      return recipe.tags;
   }
 }
 
@@ -49,7 +40,7 @@ export function matchesFilters(recipe: ResolvedRecipe, filters: Filters): boolea
   });
 }
 
-/** Reads `?q=…&type=…&tag=…&tag=…`. */
+/** Reads `?q=…&type=…`. */
 export function parseSearchParams(params: URLSearchParams): SearchState {
   const filters = emptyFilters();
   for (const facet of FACETS) {

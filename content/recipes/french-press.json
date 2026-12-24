@@ -3,7 +3,6 @@
   "name": "French Press",
   "type": "coffee",
   "description": "An easy, full-bodied French press: steep, stir, and plunge for a heavy, silky mouthfeel.",
-  "tags": ["immersion", "hot", "beginner"],
   "serves": 2,
   "method": "immersion",
   "equipment": ["french press", "kettle", "burr grinder", "scale", "spoon", "timer"],

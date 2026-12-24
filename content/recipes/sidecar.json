@@ -3,7 +3,6 @@
   "name": "Sidecar",
   "type": "cocktail",
   "description": "A bright, brandy-based sour from the 1920s: cognac, orange liqueur and lemon.",
-  "tags": ["classic", "sour", "shaken", "brandy"],
   "serves": 1,
   "glass": "coupe",
   "method": "shake",

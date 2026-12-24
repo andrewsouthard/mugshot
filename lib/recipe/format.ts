@@ -265,5 +265,5 @@ export function brewRatio(
   const water = grams("water");
   if (coffee.length !== 1 || water.length !== 1) return null;
   const ratio = water[0].amount! / coffee[0].amount!;
-  return `1:${formatDecimal(ratio)}`;
+  return `1:${Math.round(ratio)}`;
 }

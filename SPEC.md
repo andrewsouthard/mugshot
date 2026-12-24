@@ -32,7 +32,7 @@ A public, installable PWA of home bartending and barista recipes. There is no ba
   - `recipes.json`: every recipe in one bundle, with the ingredient catalog already resolved and a content hash for versioning.
 - **Search:** a FlexSearch `Document` index built on the device from `recipes.json`. Field weights: name > ingredient names > tags > description. FlexSearch only matches prefixes, so when it returns nothing we fall back to a small fuzzy matcher over recipe and ingredient names: edit distance ≤ 1 for words of 4–7 letters, ≤ 2 for 8 or more.
 - **Offline:** a hand-written service worker pre-caches the app shell, `recipes.json`, every recipe page and the illustrations. When the content hash changes, it shows an "update available" prompt.
-- **Local data** (favorites, notes, preferred units, guided sessions in progress): IndexedDB, with localStorage for small preferences.
+- **Local data** (preferred units, guided sessions in progress): IndexedDB, with localStorage for small preferences.
 - **UI:** stock shadcn/ui on Tailwind 4, dark mode following the system setting.
 
 ## Data model
@@ -102,16 +102,15 @@ A public, installable PWA of home bartending and barista recipes. There is no ba
 ## Features
 
 ### Browse and search
-- Home: a search box and filter chips (type, method, tags, glass), with recipes shown as a card grid.
+- Home: a search box and a type filter (cocktail / coffee), with recipes shown as a card grid.
 - Results update as you type. Matching is by prefix and tolerates typos.
 - The query and filters live in the URL so a search can be shared.
 
 ### Recipe page
-- Illustration, name, description and tags
+- Illustration, name, description and method
 - A servings stepper and a unit toggle
 - Ingredient list, equipment and steps, with placeholders rendered
 - A **Make it** button that opens guided mode
-- A favorite toggle and personal notes, stored on the device
 
 ### Guided mode ("Make it")
 
@@ -124,7 +123,7 @@ Route: `/recipes/[id]/make`. It's full screen, and the screen stays on (Wake Loc
    - If the step has a timer, it gets a big start/pause/reset control. `autoStart` timers begin when you arrive on the step.
    - When a countdown finishes: a beep (Web Audio), vibration where supported (iOS Safari has none), and a visual flash. It doesn't move to the next step on its own.
    - Timers are computed from the time they started, not from counting ticks, so they stay accurate when the phone sleeps or you switch apps.
-3. **Done:** a serve/garnish reminder, then add a note, favorite it, or make it again.
+3. **Done:** a serve/garnish reminder, then make it again or finish.
 
 The session (recipe, servings, current step, timer start time) is saved locally, so a refresh or app switch picks up where you left off.
 
@@ -139,7 +138,7 @@ The session (recipe, servings, current step, timer start time) is saved locally,
 3. **Search:** home page with the FlexSearch index and filters.
 4. **Guided mode:** prep checklist, step screens, timers, wake lock, saving and resuming the session.
 5. **Offline:** service worker pre-caching, update prompt, manifest and icons, then an install test on iOS and Android.
-6. **Local data:** favorites and notes.
+6. **Local data:** guided sessions and preferences.
 7. **Content:** grow from 2 recipes to about 10, with illustrations.
 
 ## Starter content

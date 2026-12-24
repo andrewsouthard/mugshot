@@ -6,17 +6,15 @@ type SearchDoc = {
   id: string;
   name: string;
   ingredients: string;
-  tags: string;
   description: string;
 };
 
 type Field = Exclude<keyof SearchDoc, "id">;
 
-/** Higher wins: name > ingredient names > tags > description. */
+/** Higher wins: name > ingredient names > description. */
 const WEIGHTS: Record<Field, number> = {
   name: 4,
   ingredients: 3,
-  tags: 2,
   description: 1,
 };
 
@@ -61,7 +59,6 @@ export function createRecipeSearch(recipes: ResolvedRecipe[]): (query: string) =
       id: recipe.id,
       name: recipe.name,
       ingredients,
-      tags: recipe.tags.join(" "),
       description: recipe.description,
     });
     order.set(recipe.id, position);

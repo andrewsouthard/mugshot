@@ -248,34 +248,252 @@ function Ice({
   );
 }
 
+type CoffeeBrewerName = "french-press" | "chemex" | "kalita-wave" | "pour-over";
+
+const BREWER_LABELS: Record<CoffeeBrewerName, string> = {
+  "french-press": "a French press",
+  chemex: "a Chemex",
+  "kalita-wave": "a Kalita Wave",
+  "pour-over": "a pour-over dripper",
+};
+
+function coffeeBrewer(recipe: {
+  name: string;
+  method?: string;
+}): CoffeeBrewerName {
+  const name = recipe.name.toLowerCase();
+  if (name.includes("chemex")) return "chemex";
+  if (name.includes("kalita")) return "kalita-wave";
+  if (name.includes("french press") || recipe.method === "immersion") {
+    return "french-press";
+  }
+  return "pour-over";
+}
+
+/** Coffee is shown as the brewer used, not as a finished cup. */
+function CoffeeBrewer({
+  brewer,
+  size = 96,
+  title,
+  className,
+}: {
+  brewer: CoffeeBrewerName;
+  size?: number;
+  title?: string;
+  className?: string;
+}) {
+  const id = useId();
+  const coffee = liquidColor("coffee");
+  const stroke = {
+    stroke: "var(--ink)",
+    strokeWidth: 1.6,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+  };
+
+  if (brewer === "french-press") {
+    const inner =
+      "M18 26 H46 V63 Q46 70 39 70 H25 Q18 70 18 63 Z";
+    return (
+      <svg
+        viewBox="0 0 64 80"
+        width={size}
+        height={(size * 80) / 64}
+        role="img"
+        aria-label={title ?? "French press"}
+        className={cn("shrink-0 overflow-visible", className)}
+      >
+        <defs>
+          <clipPath id={`${id}-press`}>
+            <path d={inner} />
+          </clipPath>
+        </defs>
+        <path d={inner} fill="var(--sunken)" opacity={0.55} />
+        <g clipPath={`url(#${id}-press)`}>
+          <rect x={0} y={42} width={64} height={30} fill={coffee} />
+          <rect
+            x={0}
+            y={42}
+            width={64}
+            height={0.9}
+            fill="white"
+            opacity={0.45}
+          />
+        </g>
+        <path
+          d="M46 29 H52 Q58 29 58 35 V49 Q58 55 52 55 H46"
+          fill="none"
+          {...stroke}
+        />
+        <path
+          d="M16 25 H48 V63 Q48 72 39 72 H25 Q16 72 16 63 Z"
+          fill="none"
+          {...stroke}
+        />
+        <path d="M32 7 V43" fill="none" {...stroke} />
+        <path d="M23 7 H41" fill="none" {...stroke} />
+        <path d="M14 19 H50 V25 H14 Z" fill="var(--surface)" {...stroke} />
+        <path d="M21 43 H43" fill="none" {...stroke} />
+        <path d="M24 45 H40" fill="none" {...stroke} />
+      </svg>
+    );
+  }
+
+  if (brewer === "chemex") {
+    const inner =
+      "M17 12 H47 L34 35 Q31 39 34 44 L43 63 Q45 70 37 71 H27 Q19 70 21 63 L30 44 Q33 39 30 35 Z";
+    return (
+      <svg
+        viewBox="0 0 64 80"
+        width={size}
+        height={(size * 80) / 64}
+        role="img"
+        aria-label={title ?? "Chemex"}
+        className={cn("shrink-0 overflow-visible", className)}
+      >
+        <defs>
+          <clipPath id={`${id}-chemex`}>
+            <path d={inner} />
+          </clipPath>
+        </defs>
+        <path d={inner} fill="var(--sunken)" opacity={0.55} />
+        <g clipPath={`url(#${id}-chemex)`}>
+          <rect x={0} y={49} width={64} height={24} fill={coffee} />
+          <rect
+            x={0}
+            y={49}
+            width={64}
+            height={0.9}
+            fill="white"
+            opacity={0.45}
+          />
+        </g>
+        <path
+          d="M14 10 H50 L36 35 Q33 39 36 44 L45 63 Q48 72 38 73 H26 Q16 72 19 63 L28 44 Q31 39 28 35 Z"
+          fill="none"
+          {...stroke}
+        />
+        <path d="M20 13 H44 L33 33 H31 Z" fill="var(--surface)" {...stroke} strokeWidth={1.2} />
+        <path d="M35 38 q4 2 3 6" fill="none" stroke="var(--brand)" strokeWidth={1.4} strokeLinecap="round" />
+        <rect x={24} y={35} width={16} height={7} rx={1.5} fill="var(--surface)" {...stroke} />
+      </svg>
+    );
+  }
+
+  if (brewer === "kalita-wave") {
+    const serverInner =
+      "M24 45 H40 L44 65 Q45 70 38 70 H26 Q19 70 20 65 Z";
+    return (
+      <svg
+        viewBox="0 0 64 80"
+        width={size}
+        height={(size * 80) / 64}
+        role="img"
+        aria-label={title ?? "Kalita Wave"}
+        className={cn("shrink-0 overflow-visible", className)}
+      >
+        <defs>
+          <clipPath id={`${id}-kalita`}>
+            <path d={serverInner} />
+          </clipPath>
+        </defs>
+        <path d={serverInner} fill="var(--sunken)" opacity={0.55} />
+        <g clipPath={`url(#${id}-kalita)`}>
+          <rect x={0} y={53} width={64} height={18} fill={coffee} />
+          <rect
+            x={0}
+            y={53}
+            width={64}
+            height={0.9}
+            fill="white"
+            opacity={0.45}
+          />
+        </g>
+        <path d={serverInner} fill="none" {...stroke} />
+        <path
+          d="M16 20 H48 L43 38 Q42 43 36 43 H28 Q22 43 21 38 Z"
+          fill="var(--surface)"
+          {...stroke}
+        />
+        <path
+          d="M19 22 q2 5 0 10 q-2 5 0 8 M45 22 q-2 5 0 10 q2 5 0 8"
+          fill="none"
+          {...stroke}
+          strokeWidth={1.2}
+        />
+        <path d="M21 32 H43" fill="none" {...stroke} strokeWidth={1.2} />
+        <path d="M32 43 V49" fill="none" {...stroke} />
+        <path d="M12 20 H52" fill="none" {...stroke} />
+      </svg>
+    );
+  }
+
+  const serverInner =
+    "M24 43 H40 L44 65 Q45 70 38 70 H26 Q19 70 20 65 Z";
+  return (
+    <svg
+      viewBox="0 0 64 80"
+      width={size}
+      height={(size * 80) / 64}
+      role="img"
+      aria-label={title ?? "Pour-over dripper"}
+      className={cn("shrink-0 overflow-visible", className)}
+    >
+      <defs>
+        <clipPath id={`${id}-pour-over`}>
+          <path d={serverInner} />
+        </clipPath>
+      </defs>
+      <path d={serverInner} fill="var(--sunken)" opacity={0.55} />
+      <g clipPath={`url(#${id}-pour-over)`}>
+        <rect x={0} y={52} width={64} height={19} fill={coffee} />
+        <rect
+          x={0}
+          y={52}
+          width={64}
+          height={0.9}
+          fill="white"
+          opacity={0.45}
+        />
+      </g>
+      <path d={serverInner} fill="none" {...stroke} />
+      <path d="M18 41 H46 L36 17 H28 Z" fill="var(--surface)" {...stroke} />
+      <path d="M22 30 H42" fill="none" {...stroke} />
+      <path d="M32 41 V47" fill="none" {...stroke} />
+    </svg>
+  );
+}
+
 /**
- * A recipe's glass, pre-filled with its ingredients. Coffee goes in as beans
- * and water but comes out as coffee, so it's drawn as one coffee layer.
- * Unknown or missing glasses fall back to a mug for coffee, rocks otherwise.
+ * A recipe's illustration. Cocktails use their glass with ingredients
+ * layered by volume; coffee shows the brew method instead of a finished cup.
+ * Unknown or missing cocktail glasses fall back to rocks.
  */
 export function RecipeGlass({
   recipe,
   size,
   className,
 }: {
-  recipe: Pick<ResolvedRecipe, "name" | "type" | "glass" | "ingredients">;
+  recipe: Pick<ResolvedRecipe, "name" | "type" | "glass" | "ingredients" | "method">;
   size?: number;
   className?: string;
 }) {
-  const glass = isGlassName(recipe.glass)
-    ? recipe.glass
-    : recipe.type === "coffee"
-      ? "mug"
-      : "rocks";
-  const layers = layersFor(recipe.ingredients);
+  if (recipe.type === "coffee") {
+    const brewer = coffeeBrewer(recipe);
+    return (
+      <CoffeeBrewer
+        brewer={brewer}
+        size={size}
+        title={`${recipe.name} brewed in ${BREWER_LABELS[brewer]}`}
+        className={className}
+      />
+    );
+  }
+  const glass = isGlassName(recipe.glass) ? recipe.glass : "rocks";
   return (
     <GlassFill
       glass={glass}
-      layers={
-        recipe.type === "coffee"
-          ? [{ color: liquidColor("coffee"), ml: layers.reduce((sum, l) => sum + l.ml, 0) }]
-          : layers
-      }
+      layers={layersFor(recipe.ingredients)}
       size={size}
       title={`${recipe.name} in a ${glassLabel[glass].toLowerCase()} glass`}
       className={className}

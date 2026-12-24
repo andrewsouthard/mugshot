@@ -271,7 +271,7 @@ describe("coffee", () => {
           line("water", 300, "g", "water"),
         ],
       }),
-    ).toBe("1:16.7");
+    ).toBe("1:17");
     expect(brewRatio({ ingredients: [line("cognac", 1.5, "oz")] })).toBeNull();
   });
 });

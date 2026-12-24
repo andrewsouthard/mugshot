@@ -13,7 +13,6 @@ function recipe(overrides: Record<string, unknown> = {}) {
     name: "Gimlet",
     type: "cocktail",
     description: "Gin and lime.",
-    tags: ["sour"],
     serves: 1,
     method: "shake",
     equipment: ["shaker"],

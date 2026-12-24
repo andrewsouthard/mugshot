@@ -58,7 +58,6 @@ export const recipeSchema = z.strictObject({
   name: z.string().min(1),
   type: z.enum(["cocktail", "coffee"]),
   description: z.string().min(1),
-  tags: z.array(z.string().min(1)),
   serves: z.int().positive(),
   method: z.string().min(1),
   glass: z.string().min(1).optional(),

@@ -22,7 +22,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
-import { RecipePersonal } from "@/components/recipe-personal";
 import { RecipeGlass } from "@/components/ui/glass";
 import { MugMark } from "@/components/ui/logo";
 import { ModeSwitch } from "@/components/ui/mode-switch";
@@ -354,10 +353,7 @@ function Prep({
       <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
         <div className="mx-auto max-w-xl">
           <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="eyebrow mb-2">Before you start</p>
-              <h1 className="text-4xl font-bold tracking-tight">Get ready</h1>
-            </div>
+            <h1 className="text-4xl font-bold tracking-tight">Get ready</h1>
             <RecipeGlass recipe={recipe} size={72} />
           </div>
           <p className="measure mt-2 text-sm text-ink-muted">
@@ -689,9 +685,6 @@ function Done({
             )}
           </ul>
 
-          <div className="mt-8">
-            <RecipePersonal recipeId={recipe.id} />
-          </div>
         </div>
       </main>
       <Footer>

@@ -1,0 +1,26 @@
+{
+  "id": "kalita-wave",
+  "name": "Kalita Wave",
+  "type": "coffee",
+  "description": "An even, sweet Kalita Wave pourover with a long bloom and gentle staged pours.",
+  "serves": 1,
+  "method": "pourover",
+  "equipment": ["kalita wave", "kalita wave filter", "kettle", "burr grinder", "scale", "timer"],
+  "brew": { "waterTempC": 93, "grind": "medium, like table salt" },
+  "ingredients": [
+    { "ingredient": "coffee-beans", "amount": 23, "unit": "g" },
+    { "ingredient": "water", "amount": 368, "unit": "g", "note": "filtered, 200°F (93°C)" }
+  ],
+  "steps": [
+    { "text": "Place a Kalita Wave filter in the dripper and rinse with hot water. Discard the rinse water." },
+    { "text": "Weigh 23g coffee and grind on a medium setting, like table salt. Add it to the filter and level the bed." },
+    { "text": "Bloom with 50–60g of water.", "timer": { "kind": "countdown", "seconds": 35, "autoStart": true } },
+    { "text": "At 0:35, pour heavy to 160g.", "target": { "ingredient": "water", "amount": 160, "unit": "g" }, "timer": { "kind": "countdown", "seconds": 30, "autoStart": true } },
+    { "text": "At 1:05, pour slow and steady to 250g.", "target": { "ingredient": "water", "amount": 250, "unit": "g" }, "timer": { "kind": "countdown", "seconds": 27, "autoStart": true } },
+    { "text": "At 1:32, pour to 310g.", "target": { "ingredient": "water", "amount": 310, "unit": "g" }, "timer": { "kind": "countdown", "seconds": 33, "autoStart": true } },
+    { "text": "At 2:05, pour to 368g.", "target": { "ingredient": "water", "amount": 368, "unit": "g" } },
+    { "text": "Let drain and enjoy!" }
+  ],
+  "illustration": null,
+  "source": { "name": "Recipe card" }
+}

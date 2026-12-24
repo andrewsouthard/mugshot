@@ -6,18 +6,13 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { RecipeWorkbench } from "@/components/ui/recipe-workbench";
 import { StepList } from "@/components/ui/step-list";
-import { BrewSpecGrid } from "@/components/ui/stat";
-import { SpecList } from "@/components/ui/spec-list";
 import { RatioBar } from "@/components/ui/ratio-bar";
-import { RecipePersonal } from "@/components/recipe-personal";
 import type { ResolvedRecipe } from "@/lib/content/schema";
 import { usePreference } from "@/lib/preferences";
 import {
   partSizeMl,
-  TEMPERATURE_UNITS,
   VOLUME_DISPLAYS,
   type DisplayOptions,
-  type TemperatureUnit,
   type VolumeDisplay,
 } from "@/lib/recipe/format";
 
@@ -28,16 +23,19 @@ export function RecipeView({ recipe }: { recipe: ResolvedRecipe }) {
     VOLUME_DISPLAYS,
     "oz",
   );
-  const [temperature, setTemperature] = usePreference<TemperatureUnit>(
-    "temperature-unit",
-    TEMPERATURE_UNITS,
-    "F",
-  );
   const options: DisplayOptions = {
     scale: servings / recipe.serves,
     volume: recipe.type === "cocktail" ? volume : undefined,
     partMl: partSizeMl(recipe.ingredients),
   };
+  const ingredients = recipe.ingredients.map((line) =>
+    recipe.brew?.grind && line.category === "coffee"
+      ? {
+          ...line,
+          note: [line.note, recipe.brew.grind].filter(Boolean).join(", "),
+        }
+      : line,
+  );
 
   return (
     <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12">
@@ -50,7 +48,7 @@ export function RecipeView({ recipe }: { recipe: ResolvedRecipe }) {
             Ingredients
           </h2>
           <RecipeWorkbench
-            ingredients={recipe.ingredients}
+            ingredients={ingredients}
             serves={recipe.serves}
             servings={servings}
             onServingsChange={setServings}
@@ -64,36 +62,6 @@ export function RecipeView({ recipe }: { recipe: ResolvedRecipe }) {
               className="mt-6 border-t border-line pt-5"
             />
           )}
-        </section>
-        {recipe.brew && (
-          <section aria-labelledby="brew">
-            <h2 id="brew" className="eyebrow mb-4">
-              Brew settings
-            </h2>
-            <BrewSpecGrid
-              recipe={recipe}
-              temperature={temperature}
-              onTemperatureChange={setTemperature}
-              scale={options.scale}
-            />
-          </section>
-        )}
-        <section
-          aria-labelledby="equipment"
-          className="rounded-card border border-line p-5 sm:p-6"
-        >
-          <h2 id="equipment" className="eyebrow mb-4">
-            Before you start
-          </h2>
-          <SpecList
-            items={[
-              ["Equipment", recipe.equipment.join(", ")],
-              ...(recipe.glass
-                ? [["Glass", recipe.glass] as [string, string]]
-                : []),
-              ["Method", recipe.method],
-            ]}
-          />
         </section>
       </div>
       <div className="min-w-0 space-y-8">
@@ -125,7 +93,6 @@ export function RecipeView({ recipe }: { recipe: ResolvedRecipe }) {
             One step at a time, with timers along the way.
           </p>
         </section>
-        <RecipePersonal recipeId={recipe.id} />
       </div>
     </div>
   );
