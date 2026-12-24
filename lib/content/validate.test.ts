@@ -132,6 +132,13 @@ describe("loadRecipeBundle", () => {
   it("loads the real content", () => {
     const bundle = loadRecipeBundle();
     expect(bundle.hash).toMatch(/^[0-9a-f]{12}$/);
-    expect(bundle.recipes.map((r) => r.id)).toEqual(["french-press", "sidecar"]);
+    expect(bundle.recipes.map((r) => r.id)).toEqual([
+      "aeropress-espresso",
+      "chemex",
+      "french-press",
+      "hot-toddy",
+      "kalita-wave",
+      "sidecar",
+    ]);
   });
 });

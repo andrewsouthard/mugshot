@@ -248,12 +248,18 @@ function Ice({
   );
 }
 
-type CoffeeBrewerName = "french-press" | "chemex" | "kalita-wave" | "pour-over";
+type CoffeeBrewerName =
+  | "french-press"
+  | "chemex"
+  | "kalita-wave"
+  | "aeropress"
+  | "pour-over";
 
 const BREWER_LABELS: Record<CoffeeBrewerName, string> = {
   "french-press": "a French press",
   chemex: "a Chemex",
   "kalita-wave": "a Kalita Wave",
+  aeropress: "an AeroPress",
   "pour-over": "a pour-over dripper",
 };
 
@@ -264,6 +270,9 @@ function coffeeBrewer(recipe: {
   const name = recipe.name.toLowerCase();
   if (name.includes("chemex")) return "chemex";
   if (name.includes("kalita")) return "kalita-wave";
+  if (name.includes("aeropress") || name.includes("aero press")) {
+    return "aeropress";
+  }
   if (name.includes("french press") || recipe.method === "immersion") {
     return "french-press";
   }
@@ -424,6 +433,66 @@ function CoffeeBrewer({
         <path d="M21 32 H43" fill="none" {...stroke} strokeWidth={1.2} />
         <path d="M32 43 V49" fill="none" {...stroke} />
         <path d="M12 20 H52" fill="none" {...stroke} />
+      </svg>
+    );
+  }
+
+  if (brewer === "aeropress") {
+    const inner =
+      "M19 26 H45 V58 Q45 63 38 63 H26 Q19 63 19 58 Z";
+    return (
+      <svg
+        viewBox="0 0 64 80"
+        width={size}
+        height={(size * 80) / 64}
+        role="img"
+        aria-label={title ?? "AeroPress"}
+        className={cn("shrink-0 overflow-visible", className)}
+      >
+        <defs>
+          <clipPath id={`${id}-aeropress`}>
+            <path d={inner} />
+          </clipPath>
+        </defs>
+        <path d={inner} fill="var(--sunken)" opacity={0.55} />
+        <g clipPath={`url(#${id}-aeropress)`}>
+          <rect x={0} y={42} width={64} height={24} fill={coffee} />
+          <rect
+            x={0}
+            y={42}
+            width={64}
+            height={0.9}
+            fill="white"
+            opacity={0.45}
+          />
+        </g>
+        <path
+          d="M16 22 H48 V58 Q48 65 40 65 H24 Q16 65 16 58 Z"
+          fill="none"
+          {...stroke}
+        />
+        <path
+          d="M18 65 H46 L43 72 Q42 74 39 74 H25 Q22 74 21 72 Z"
+          fill="var(--surface)"
+          {...stroke}
+        />
+        <path
+          d="M25 68 V72 M32 68 V73 M39 68 V72"
+          fill="none"
+          {...stroke}
+          strokeWidth={1.1}
+        />
+        <path d="M32 4 V28" fill="none" {...stroke} />
+        <path d="M21 4 H43" fill="none" {...stroke} />
+        <rect
+          x={20}
+          y={28}
+          width={24}
+          height={6}
+          rx={1.5}
+          fill="var(--surface)"
+          {...stroke}
+        />
       </svg>
     );
   }

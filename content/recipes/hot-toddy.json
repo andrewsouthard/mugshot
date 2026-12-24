@@ -1,0 +1,24 @@
+{
+  "id": "hot-toddy",
+  "name": "Hot Toddy",
+  "type": "cocktail",
+  "description": "A warm, soothing whiskey toddy with honey, lemon and a cinnamon stick.",
+  "serves": 1,
+  "glass": "mug",
+  "method": "build",
+  "equipment": ["teapot or saucepan", "mug", "spoon", "jigger"],
+  "ingredients": [
+    { "ingredient": "water", "amount": 6, "unit": "oz", "note": "¾ cup" },
+    { "ingredient": "whiskey", "amount": 1.5, "unit": "oz" },
+    { "ingredient": "honey", "unit": "to-taste", "note": "2–3 tsp; maple syrup for vegan" },
+    { "ingredient": "lemon", "amount": 1, "unit": "piece", "note": "juice 2–3 tsp; slice for garnish" },
+    { "ingredient": "cinnamon-stick", "amount": 1, "unit": "piece", "note": "for garnish", "optional": true }
+  ],
+  "steps": [
+    { "text": "In a teapot or saucepan, bring {water} to a simmer. Pour the hot water into a mug." },
+    { "text": "Add {whiskey}, 2 teaspoons honey and 2 teaspoons lemon juice. Stir until the honey has disappeared into the hot water. Taste, and add 1 teaspoon honey for more sweetness, and/or 1 teaspoon lemon juice for more zing." },
+    { "text": "Garnish with a lemon slice and {cinnamon-stick} (if using). Enjoy!" }
+  ],
+  "illustration": null,
+  "source": { "name": "Recipe card" }
+}

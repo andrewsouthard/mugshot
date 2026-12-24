@@ -1,9 +1,13 @@
 [
   { "id": "cognac", "name": "cognac", "category": "spirit" },
+  { "id": "whiskey", "name": "whiskey", "category": "spirit" },
   { "id": "cointreau", "name": "Cointreau", "category": "liqueur" },
+  { "id": "lemon", "name": "lemon", "category": "juice" },
   { "id": "lemon-juice", "name": "lemon juice", "category": "juice" },
   { "id": "superfine-sugar", "name": "superfine sugar", "category": "sweetener" },
+  { "id": "honey", "name": "honey", "category": "sweetener" },
   { "id": "orange-peel", "name": "orange peel", "category": "garnish" },
+  { "id": "cinnamon-stick", "name": "cinnamon stick", "category": "garnish" },
   { "id": "coffee-beans", "name": "coffee beans", "category": "coffee" },
   { "id": "water", "name": "water", "category": "water" }
 ]
