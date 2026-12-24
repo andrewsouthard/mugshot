@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightIcon } from "lucide-react";
+import { ArrowRightIcon, ChevronDownIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { StepList } from "@/components/ui/step-list";
 import { RatioBar } from "@/components/ui/ratio-bar";
 import type { ResolvedRecipe } from "@/lib/content/schema";
 import { usePreference } from "@/lib/preferences";
+import { cn } from "@/lib/utils";
 import {
   partSizeMl,
   VOLUME_DISPLAYS,
@@ -18,6 +19,7 @@ import {
 
 export function RecipeView({ recipe }: { recipe: ResolvedRecipe }) {
   const [servings, setServings] = useState(recipe.serves);
+  const [stepsOpen, setStepsOpen] = useState(false);
   const [volume, setVolume] = usePreference<VolumeDisplay>(
     "volume-unit",
     VOLUME_DISPLAYS,
@@ -70,18 +72,35 @@ export function RecipeView({ recipe }: { recipe: ResolvedRecipe }) {
             <h2 id="steps" className="eyebrow">
               The method
             </h2>
-            <span className="measure text-xs text-ink-muted">
-              {recipe.steps.length} steps
-            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="-mr-2 text-ink-muted"
+              aria-expanded={stepsOpen}
+              aria-controls={`steps-${recipe.id}`}
+              onClick={() => setStepsOpen((open) => !open)}
+            >
+              {stepsOpen ? "Hide" : "Show"} {recipe.steps.length} steps
+              <ChevronDownIcon
+                data-icon="inline-end"
+                className={cn("transition-transform", stepsOpen && "rotate-180")}
+              />
+            </Button>
           </div>
-          <StepList
-            steps={recipe.steps}
-            ingredients={recipe.ingredients}
-            options={options}
-          />
+          <div
+            id={`steps-${recipe.id}`}
+            hidden={!stepsOpen}
+            className={stepsOpen ? "mb-8" : undefined}
+          >
+            <StepList
+              steps={recipe.steps}
+              ingredients={recipe.ingredients}
+              options={options}
+            />
+          </div>
           <Button
             size="lg"
-            className="mt-8 h-12 w-full"
+            className="h-12 w-full"
             nativeButton={false}
             render={
               <Link href={`/recipes/${recipe.id}/make?servings=${servings}`} />

@@ -26,7 +26,7 @@ import { RecipeGlass } from "@/components/ui/glass";
 import { MugMark } from "@/components/ui/logo";
 import { ModeSwitch } from "@/components/ui/mode-switch";
 import { IngredientList } from "@/components/ui/ingredient-list";
-import { BrewSpecGrid } from "@/components/ui/stat";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Swatch } from "@/components/ui/swatch";
 import type { ResolvedRecipe, Timer } from "@/lib/content/schema";
 import { soundAlarm, unlockAudio } from "@/lib/guided/alarm";
@@ -52,17 +52,18 @@ import {
   quantityParts,
   scaleQuantity,
   partSizeMl,
-  TEMPERATURE_UNITS,
   VOLUME_DISPLAYS,
   renderStepText,
   stepIngredientIds,
   type DisplayOptions,
-  type TemperatureUnit,
   type VolumeDisplay,
 } from "@/lib/recipe/format";
 import { cn } from "@/lib/utils";
 
 const SWIPE_PX = 60;
+const AUTO_ADVANCE_DELAY_MS = 5000;
+const AUTO_ADVANCE_OPTIONS = ["manual", "auto"] as const;
+type AutoAdvance = (typeof AUTO_ADVANCE_OPTIONS)[number];
 
 /** Full-screen, step-by-step "Make it" mode. */
 export function GuidedMode({ recipe }: { recipe: ResolvedRecipe }) {
@@ -75,12 +76,12 @@ export function GuidedMode({ recipe }: { recipe: ResolvedRecipe }) {
     VOLUME_DISPLAYS,
     "oz",
   );
-  const [temperature, setTemperature] = usePreference<TemperatureUnit>(
-    "temperature-unit",
-    TEMPERATURE_UNITS,
-    "F",
+  const [autoAdvance, setAutoAdvance] = usePreference<AutoAdvance>(
+    "auto-advance",
+    AUTO_ADVANCE_OPTIONS,
+    "manual",
   );
-
+  const [autoRemaining, setAutoRemaining] = useState<number | null>(null);
   useWakeLock(true);
 
   // Pick up a saved session, or start a new one with the servings chosen on
@@ -200,6 +201,34 @@ export function GuidedMode({ recipe }: { recipe: ResolvedRecipe }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [session?.phase, next, back]);
 
+  const nextRef = useRef(next);
+  useEffect(() => {
+    nextRef.current = next;
+  });
+  const autoStep = session?.phase === "steps" ? session.step : -1;
+  const autoStepHasTimer =
+    autoStep >= 0 && recipe.steps[autoStep].timer !== undefined;
+  useEffect(() => {
+    if (autoStep < 0 || autoAdvance !== "auto" || autoStepHasTimer) {
+      setAutoRemaining(null);
+      return;
+    }
+    const startedAt = Date.now();
+    setAutoRemaining(AUTO_ADVANCE_DELAY_MS);
+    const interval = setInterval(() => {
+      const remaining = Math.max(
+        0,
+        AUTO_ADVANCE_DELAY_MS - (Date.now() - startedAt),
+      );
+      setAutoRemaining(remaining);
+      if (remaining === 0) {
+        clearInterval(interval);
+        nextRef.current();
+      }
+    }, 250);
+    return () => clearInterval(interval);
+  }, [autoStep, autoAdvance, autoStepHasTimer]);
+
   if (!session) return <div className="fixed inset-0 z-40 bg-paper" />;
 
   const options: DisplayOptions = {
@@ -227,8 +256,8 @@ export function GuidedMode({ recipe }: { recipe: ResolvedRecipe }) {
           recipe={recipe}
           session={session}
           options={options}
-          temperature={temperature}
-          onTemperatureChange={setTemperature}
+          autoAdvance={autoAdvance}
+          onAutoAdvanceChange={setAutoAdvance}
           onToggle={(item, checked) =>
             update((s) => ({
               ...s,
@@ -247,6 +276,7 @@ export function GuidedMode({ recipe }: { recipe: ResolvedRecipe }) {
           session={session}
           now={now}
           options={options}
+          autoRemaining={autoRemaining}
           onNext={next}
           onBack={back}
           onTimer={(change) =>
@@ -322,16 +352,16 @@ function Prep({
   recipe,
   session,
   options,
-  temperature,
-  onTemperatureChange,
+  autoAdvance,
+  onAutoAdvanceChange,
   onToggle,
   onStart,
 }: {
   recipe: ResolvedRecipe;
   session: Session;
   options: DisplayOptions;
-  temperature: TemperatureUnit;
-  onTemperatureChange: (unit: TemperatureUnit) => void;
+  autoAdvance: AutoAdvance;
+  onAutoAdvanceChange: (value: AutoAdvance) => void;
   onToggle: (item: string, checked: boolean) => void;
   onStart: () => void;
 }) {
@@ -400,16 +430,6 @@ function Prep({
             })}
           </ul>
 
-          {recipe.brew && (
-            <BrewSpecGrid
-              recipe={recipe}
-              temperature={temperature}
-              onTemperatureChange={onTemperatureChange}
-              scale={options.scale}
-              className="mt-6"
-            />
-          )}
-
           <h2 className="eyebrow mt-8">Equipment</h2>
           <ul className="mt-2">
             {recipe.equipment.map((thing) =>
@@ -427,9 +447,37 @@ function Prep({
         </div>
       </main>
       <Footer>
-        <Button size="lg" className={BIG_BUTTON} onClick={onStart}>
-          Start
-        </Button>
+        <div className="w-full">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-sm font-medium">Auto-advance</span>
+            <ToggleGroup
+              aria-label="Step advancement"
+              variant="outline"
+              size="sm"
+              spacing={0}
+              value={[autoAdvance]}
+              onValueChange={(next) => {
+                const option = AUTO_ADVANCE_OPTIONS.find((candidate) =>
+                  next.includes(candidate),
+                );
+                if (option) onAutoAdvanceChange(option);
+              }}
+            >
+              <ToggleGroupItem value="manual">Manual</ToggleGroupItem>
+              <ToggleGroupItem value="auto">Auto</ToggleGroupItem>
+            </ToggleGroup>
+          </div>
+          <p className="mt-1 text-xs text-ink-muted">
+            Moves through steps without timers. Timed steps wait for Next.
+          </p>
+          <Button
+            size="lg"
+            className="mt-3 h-12 w-full"
+            onClick={onStart}
+          >
+            Start
+          </Button>
+        </div>
       </Footer>
     </>
   );
@@ -440,6 +488,7 @@ function StepScreen({
   session,
   now,
   options,
+  autoRemaining,
   onNext,
   onBack,
   onTimer,
@@ -448,6 +497,7 @@ function StepScreen({
   session: Session;
   now: number;
   options: DisplayOptions;
+  autoRemaining: number | null;
   onNext: () => void;
   onBack: () => void;
   onTimer: (
@@ -460,6 +510,8 @@ function StepScreen({
   const step = recipe.steps[session.step];
   const total = recipe.steps.length;
   const last = session.step === total - 1;
+  const autoSeconds =
+    autoRemaining === null ? null : Math.ceil(autoRemaining / 1000);
   const referenced = stepIngredientIds(step.text)
     .map((id) => recipe.ingredients.find((line) => line.ingredient === id))
     .filter((line) => line !== undefined);
@@ -545,7 +597,11 @@ function StepScreen({
           Back
         </Button>
         <Button size="lg" className={BIG_BUTTON} onClick={onNext}>
-          {last ? "Finish" : "Next"}
+          {autoSeconds !== null && autoSeconds > 0
+            ? `${last ? "Finish" : "Next"} in ${autoSeconds}s`
+            : last
+              ? "Finish"
+              : "Next"}
           <ChevronRightIcon data-icon="inline-end" />
         </Button>
       </Footer>

@@ -116,10 +116,11 @@ A public, installable PWA of home bartending and barista recipes. There is no ba
 
 Route: `/recipes/[id]/make`. It's full screen, and the screen stays on (Wake Lock) for the whole session.
 
-1. **Prep:** a checklist of scaled ingredients and equipment. A Start button begins the steps.
+1. **Prep:** a checklist of scaled ingredients and equipment and a Manual/Auto advance toggle (remembered on the device). A Start button begins the steps.
 2. **Steps:** one step per screen.
    - Large text, with the ingredients the step references shown with their amounts.
    - Next/back buttons, swipe, and a progress indicator.
+   - In Auto mode, steps without timers continue after a short reading delay; timed steps always wait for Next.
    - If the step has a timer, it gets a big start/pause/reset control. `autoStart` timers begin when you arrive on the step.
    - When a countdown finishes: a beep (Web Audio), vibration where supported (iOS Safari has none), and a visual flash. It doesn't move to the next step on its own.
    - Timers are computed from the time they started, not from counting ticks, so they stay accurate when the phone sleeps or you switch apps.
