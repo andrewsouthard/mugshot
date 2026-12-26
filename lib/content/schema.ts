@@ -47,10 +47,35 @@ export const targetSchema = z.strictObject({
   unit: z.enum(["oz", "ml", "g"]),
 });
 
+export const brewClockSchema = z
+  .strictObject({
+    /** Total time to finish, or a [minimum, maximum] window in seconds. */
+    finishSeconds: z
+      .union([
+        z.int().positive(),
+        z.tuple([z.int().positive(), z.int().positive()]),
+      ])
+      .optional(),
+  })
+  .refine(
+    ({ finishSeconds }) =>
+      finishSeconds === undefined ||
+      typeof finishSeconds === "number" ||
+      finishSeconds[0] <= finishSeconds[1],
+    {
+      message: "minimum must not exceed maximum",
+      path: ["finishSeconds"],
+    },
+  );
+
 export const stepSchema = z.strictObject({
   text: z.string().min(1),
   timer: timerSchema.optional(),
   target: targetSchema.optional(),
+  /** Marks the step whose action starts the recipe's brew clock. */
+  startsClock: z.literal(true).optional(),
+  /** Seconds after the brew clock starts when this step should be reached. */
+  atSeconds: z.int().positive().optional(),
 });
 
 export const recipeSchema = z.strictObject({
@@ -68,6 +93,8 @@ export const recipeSchema = z.strictObject({
       grind: z.string().min(1),
     })
     .optional(),
+  /** A continuous clock across steps, used by pour-over recipes. */
+  brewClock: brewClockSchema.optional(),
   ingredients: z.array(ingredientLineSchema).min(1),
   steps: z.array(stepSchema).min(1),
   illustration: z.string().min(1).nullable(),
@@ -82,6 +109,7 @@ export type Unit = z.infer<typeof unitSchema>;
 export type IngredientLine = z.infer<typeof ingredientLineSchema>;
 export type Timer = z.infer<typeof timerSchema>;
 export type Target = z.infer<typeof targetSchema>;
+export type BrewClock = z.infer<typeof brewClockSchema>;
 export type Step = z.infer<typeof stepSchema>;
 export type Recipe = z.infer<typeof recipeSchema>;
 

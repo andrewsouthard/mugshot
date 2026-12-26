@@ -59,6 +59,7 @@ A public, installable PWA of home bartending and barista recipes. There is no ba
 | `glass`       | string?                    | cocktails                                               |
 | `equipment`   | string[]                   | shown on the prep checklist                             |
 | `brew`        | object?                    | coffee: `waterTempC`, `grind`                           |
+| `brewClock`   | object?                    | pour-over clock: `finishSeconds` target or `[min, max]` |
 | `ingredients` | Ingredient line[]          | see below                                               |
 | `steps`       | Step[]                     | see below                                               |
 | `illustration`| string \| null             | path under `public/illustrations/`                      |
@@ -68,13 +69,16 @@ A public, installable PWA of home bartending and barista recipes. There is no ba
 - `unit` is one of `oz`, `ml`, `g`, `dash`, `barspoon`, `piece`, `to-taste`.
 - `amount` is left out for `to-taste`.
 
-**Step:** `{ text, timer?, target? }`
+**Step:** `{ text, timer?, target?, startsClock?, atSeconds? }`
 - `text` can contain `{ingredient-id}` placeholders. They render as the scaled, unit-converted amount and name, e.g. `{cognac}` becomes "1½ oz cognac".
 - `timer`: `{ kind: "countdown" | "stopwatch", seconds, autoStart }`
   - `countdown` counts down from `seconds`.
-  - `stopwatch` counts up, with `seconds` as the target (for pour-over stages later).
+  - `stopwatch` counts up, with `seconds` as the target.
   - Timers **don't** scale with servings.
+  - Used for rests and shakes, not pour-over pours.
 - `target`: `{ ingredient, amount, unit }`, a weight or volume to reach during the step, e.g. "pour to 450 g". Targets **do** scale with servings.
+- `startsClock`: `true` on the single step that starts the recipe's brew clock. Requires `brewClock`.
+- `atSeconds`: seconds after the brew clock starts when the step should be reached. Requires `brewClock`, must come after `startsClock`, and must increase from step to step. Doesn't scale with servings, and can't be combined with `timer`.
 
 ### Scaling and units
 
@@ -120,13 +124,14 @@ Route: `/recipes/[id]/make`. It's full screen, and the screen stays on (Wake Loc
 2. **Steps:** one step per screen.
    - Large text, with the ingredients the step references shown with their amounts.
    - Next/back buttons, swipe, and a progress indicator.
-   - In Auto mode, steps without timers continue after a short reading delay; timed steps always wait for Next.
+   - In Auto mode, untimed steps continue after a short reading delay; timed steps, including brew-clock pours, always wait for Next.
    - If the step has a timer, it gets a big start/pause/reset control. `autoStart` timers begin when you arrive on the step.
+   - When a recipe has a `brewClock`, a bar at the top of the start step and every step after it shows elapsed brew time and the finish target. Tapping **Start brew timer** on the `startsClock` step starts it, and it keeps running across steps. Steps with `atSeconds` show their target time and how many seconds are left or past.
    - When a countdown finishes: a beep (Web Audio), vibration where supported (iOS Safari has none), and a visual flash. It doesn't move to the next step on its own.
-   - Timers are computed from the time they started, not from counting ticks, so they stay accurate when the phone sleeps or you switch apps.
+   - Timers and brew clocks are computed from the time they started, not from counting ticks, so they stay accurate when the phone sleeps or you switch apps.
 3. **Done:** a serve/garnish reminder, then make it again or finish.
 
-The session (recipe, servings, current step, timer start time) is saved locally, so a refresh or app switch picks up where you left off.
+The session (recipe, servings, current step, timer start times and brew clock) is saved locally, so a refresh or app switch picks up where you left off.
 
 ## Build order
 
@@ -147,4 +152,4 @@ The session (recipe, servings, current step, timer start time) is saved locally,
 - `content/recipes/sidecar.json`: shaken cocktail, optional ingredient, garnish, a 12-second countdown that you start by hand.
 - `content/recipes/french-press.json`: coffee, brew settings, a pour target, two countdowns that start automatically.
 
-Between them they exercise every schema feature except `stopwatch`.
+Between them they exercise every schema feature except `stopwatch`. The Chemex and Kalita Wave recipes use the persistent `brewClock` for staged pours.

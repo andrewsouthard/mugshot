@@ -35,6 +35,14 @@ export function StepList({
                 {formatDuration(step.timer.seconds)}
               </Chip>
             )}
+            {step.atSeconds !== undefined && (
+              <Chip
+                icon={<TimerGlyph />}
+                label={`Target time ${formatDuration(step.atSeconds)}`}
+              >
+                {formatDuration(step.atSeconds)}
+              </Chip>
+            )}
             {step.target && (
               <Chip>{formatTarget(step.target, ingredients, options)}</Chip>
             )}

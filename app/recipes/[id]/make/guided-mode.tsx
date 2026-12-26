@@ -28,17 +28,19 @@ import { ModeSwitch } from "@/components/ui/mode-switch";
 import { IngredientList } from "@/components/ui/ingredient-list";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Swatch } from "@/components/ui/swatch";
-import type { ResolvedRecipe, Timer } from "@/lib/content/schema";
+import type { BrewClock, ResolvedRecipe, Timer } from "@/lib/content/schema";
 import { soundAlarm, unlockAudio } from "@/lib/guided/alarm";
 import {
   countdownsToAlert,
   displaySeconds,
+  elapsedSeconds,
   isFinished,
   isRunning,
   newSession,
   pauseTimer,
   resumableSession,
   startTimer,
+  targetTiming,
   type Session,
   type TimerState,
 } from "@/lib/guided/session";
@@ -47,6 +49,7 @@ import { deleteItem, getItem, setItem } from "@/lib/local-db";
 import { usePreference } from "@/lib/preferences";
 import {
   formatDuration,
+  formatFinishWindow,
   formatIngredient,
   formatTarget,
   quantityParts,
@@ -81,7 +84,10 @@ export function GuidedMode({ recipe }: { recipe: ResolvedRecipe }) {
     AUTO_ADVANCE_OPTIONS,
     "manual",
   );
-  const [autoRemaining, setAutoRemaining] = useState<number | null>(null);
+  const [auto, setAuto] = useState<{
+    step: number;
+    remaining: number;
+  } | null>(null);
   useWakeLock(true);
 
   // Pick up a saved session, or start a new one with the servings chosen on
@@ -125,14 +131,15 @@ export function GuidedMode({ recipe }: { recipe: ResolvedRecipe }) {
   });
   const ticking =
     session !== null &&
-    recipe.steps.some(({ timer }, index) => {
-      const state = session.timers[index];
-      return (
-        timer &&
-        isRunning(state) &&
-        (timer.kind === "stopwatch" || !state.alerted)
-      );
-    });
+    (isRunning(session.brewClock) ||
+      recipe.steps.some(({ timer }, index) => {
+        const state = session.timers[index];
+        return (
+          timer &&
+          isRunning(state) &&
+          (timer.kind === "stopwatch" || !state.alerted)
+        );
+      }));
   useEffect(() => {
     if (!ticking) return;
     const tick = () => {
@@ -174,6 +181,15 @@ export function GuidedMode({ recipe }: { recipe: ResolvedRecipe }) {
     [recipe, update],
   );
 
+  const startClock = useCallback(() => {
+    const time = Date.now();
+    update((s) =>
+      s.brewClock
+        ? s
+        : { ...s, brewClock: startTimer(undefined, time) },
+    );
+  }, [update]);
+
   const next = useCallback(() => {
     if (!session) return;
     if (session.step < recipe.steps.length - 1) goTo(session.step + 1);
@@ -206,28 +222,39 @@ export function GuidedMode({ recipe }: { recipe: ResolvedRecipe }) {
     nextRef.current = next;
   });
   const autoStep = session?.phase === "steps" ? session.step : -1;
-  const autoStepHasTimer =
-    autoStep >= 0 && recipe.steps[autoStep].timer !== undefined;
+  const autoStepIsTimed =
+    autoStep >= 0 &&
+    (() => {
+      const step = recipe.steps[autoStep];
+      return (
+        step.timer !== undefined ||
+        step.startsClock !== undefined ||
+        step.atSeconds !== undefined
+      );
+    })();
+  const autoActive =
+    autoStep >= 0 && autoAdvance === "auto" && !autoStepIsTimed;
+  const autoRemaining = autoActive
+    ? auto?.step === autoStep
+      ? auto.remaining
+      : AUTO_ADVANCE_DELAY_MS
+    : null;
   useEffect(() => {
-    if (autoStep < 0 || autoAdvance !== "auto" || autoStepHasTimer) {
-      setAutoRemaining(null);
-      return;
-    }
+    if (!autoActive) return;
     const startedAt = Date.now();
-    setAutoRemaining(AUTO_ADVANCE_DELAY_MS);
     const interval = setInterval(() => {
       const remaining = Math.max(
         0,
         AUTO_ADVANCE_DELAY_MS - (Date.now() - startedAt),
       );
-      setAutoRemaining(remaining);
+      setAuto({ step: autoStep, remaining });
       if (remaining === 0) {
         clearInterval(interval);
         nextRef.current();
       }
     }, 250);
     return () => clearInterval(interval);
-  }, [autoStep, autoAdvance, autoStepHasTimer]);
+  }, [autoStep, autoActive]);
 
   if (!session) return <div className="fixed inset-0 z-40 bg-paper" />;
 
@@ -279,6 +306,7 @@ export function GuidedMode({ recipe }: { recipe: ResolvedRecipe }) {
           autoRemaining={autoRemaining}
           onNext={next}
           onBack={back}
+          onStartClock={startClock}
           onTimer={(change) =>
             update((s) => {
               const timers = { ...s.timers };
@@ -491,6 +519,7 @@ function StepScreen({
   autoRemaining,
   onNext,
   onBack,
+  onStartClock,
   onTimer,
 }: {
   recipe: ResolvedRecipe;
@@ -500,6 +529,7 @@ function StepScreen({
   autoRemaining: number | null;
   onNext: () => void;
   onBack: () => void;
+  onStartClock: () => void;
   onTimer: (
     change: (
       state: TimerState | undefined,
@@ -515,6 +545,12 @@ function StepScreen({
   const referenced = stepIngredientIds(step.text)
     .map((id) => recipe.ingredients.find((line) => line.ingredient === id))
     .filter((line) => line !== undefined);
+  const clockStartStep = recipe.steps.findIndex(
+    (candidate) => candidate.startsClock,
+  );
+  const showClock =
+    recipe.brewClock !== undefined &&
+    (session.brewClock !== undefined || session.step >= clockStartStep);
 
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
 
@@ -530,6 +566,14 @@ function StepScreen({
         aria-label={`Step ${session.step + 1} of ${total}`}
         className="shrink-0 rounded-none"
       />
+      {showClock && recipe.brewClock && (
+        <BrewClockBar
+          clock={recipe.brewClock}
+          state={session.brewClock}
+          now={now}
+          onStart={onStartClock}
+        />
+      )}
 
       <main
         className="flex flex-1 touch-pan-y flex-col overflow-y-auto px-6 py-8"
@@ -568,11 +612,24 @@ function StepScreen({
             />
           )}
 
-          {step.target && (
-            <p className="measure flex items-center gap-3 rounded-control bg-brand-wash p-4 text-xl font-semibold">
-              <TargetIcon className="size-6 text-ink-muted" />
-              {formatTarget(step.target, recipe.ingredients, options)}
-            </p>
+          {(step.target || step.atSeconds !== undefined) && (
+            <div className="rounded-control bg-brand-wash p-4">
+              {step.target && (
+                <p className="measure flex items-center gap-3 text-xl font-semibold">
+                  <TargetIcon className="size-6 shrink-0 text-ink-muted" />
+                  {formatTarget(step.target, recipe.ingredients, options)}
+                </p>
+              )}
+              {step.atSeconds !== undefined && (
+                <div className={cn(step.target && "mt-2 pl-9")}>
+                  <TargetTime
+                    atSeconds={step.atSeconds}
+                    clock={session.brewClock}
+                    now={now}
+                  />
+                </div>
+              )}
+            </div>
           )}
 
           {step.timer && (
@@ -606,6 +663,94 @@ function StepScreen({
         </Button>
       </Footer>
     </>
+  );
+}
+
+function BrewClockBar({
+  clock,
+  state,
+  now,
+  onStart,
+}: {
+  clock: BrewClock;
+  state: TimerState | undefined;
+  now: number;
+  onStart: () => void;
+}) {
+  const started = state !== undefined;
+  const elapsed = elapsedSeconds(state, now);
+  const finish = clock.finishSeconds;
+
+  return (
+    <section
+      aria-label="Brew timer"
+      className="shrink-0 border-b border-line bg-surface px-4 py-2 sm:px-6"
+    >
+      <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-3">
+        <p className="measure flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm">
+          {started ? (
+            <>
+              <span className="text-ink-muted">Brew time</span>
+              <span role="timer" className="text-lg font-semibold tabular-nums">
+                {formatDuration(elapsed)}
+              </span>
+            </>
+          ) : (
+            <span className="text-ink-muted">Brew timer not started</span>
+          )}
+          {finish !== undefined && (
+            <span className="text-ink-muted">
+              · Finish by {formatFinishWindow(finish)}
+            </span>
+          )}
+        </p>
+        {!started && (
+          <Button size="sm" className="shrink-0" onClick={onStart}>
+            <PlayIcon data-icon="inline-start" />
+            Start brew timer
+          </Button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function TargetTime({
+  atSeconds,
+  clock,
+  now,
+}: {
+  atSeconds: number;
+  clock: TimerState | undefined;
+  now: number;
+}) {
+  const timing = targetTiming(atSeconds, clock, now);
+  const label =
+    timing === null
+      ? null
+      : timing.status === "left"
+        ? `${timing.seconds}s left`
+        : timing.status === "now"
+          ? "Now"
+          : `${timing.seconds}s past`;
+
+  return (
+    <p className="measure flex flex-wrap items-center gap-x-2 text-sm text-ink-muted">
+      <span>Target {formatDuration(atSeconds)}</span>
+      {label && (
+        <>
+          <span aria-hidden>·</span>
+          <span
+            className={cn(
+              timing?.status === "past" && "font-medium text-warning",
+              timing?.status === "now" && "font-medium text-success",
+            )}
+          >
+            {label}
+          </span>
+        </>
+      )}
+    </p>
   );
 }
 

@@ -7,8 +7,8 @@ behind it.
 The same components are used throughout the app: `SiteHeader` provides the
 linked logo and mode switch, search uses `RecipeCard`, and recipe pages use
 `RecipeWorkbench`, `StepList`, `RatioBar`, `SpecList` and `BrewSpecGrid`.
-Guided mode keeps its session-based timer behavior while sharing the ingredient
-rows, glassware and progress colors. Offline and missing
+Guided mode keeps its session-based timers and persistent brew clock while
+sharing the ingredient rows, glassware and progress colors. Offline and missing
 pages use the same header, typography and surfaces.
 
 ## Principles

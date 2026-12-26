@@ -27,6 +27,8 @@ export type Session = {
   checked: string[];
   /** Keyed by step index. */
   timers: Record<number, TimerState>;
+  /** Continuous clock across steps, for pour-over recipes. */
+  brewClock?: TimerState;
   updatedAt: number;
 };
 
@@ -69,6 +71,33 @@ export function resumableSession(
 export function elapsedMs(state: TimerState | undefined, now: number): number {
   if (!state) return 0;
   return state.elapsedMs + (state.startedAt === null ? 0 : Math.max(0, now - state.startedAt));
+}
+
+/** Whole seconds elapsed on a clock. */
+export function elapsedSeconds(
+  state: TimerState | undefined,
+  now: number,
+): number {
+  return Math.floor(elapsedMs(state, now) / 1000);
+}
+
+export type TargetTiming = {
+  /** Whole seconds between now and the target time. */
+  seconds: number;
+  status: "left" | "now" | "past";
+};
+
+/** How a brew clock compares with an absolute target time, or null if not started. */
+export function targetTiming(
+  atSeconds: number,
+  state: TimerState | undefined,
+  now: number,
+): TargetTiming | null {
+  if (!state) return null;
+  const difference = atSeconds - elapsedSeconds(state, now);
+  if (difference > 0) return { status: "left", seconds: difference };
+  if (difference === 0) return { status: "now", seconds: 0 };
+  return { status: "past", seconds: -difference };
 }
 
 export function startTimer(state: TimerState | undefined, now: number): TimerState {

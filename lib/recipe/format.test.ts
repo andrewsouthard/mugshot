@@ -3,6 +3,7 @@ import type { ResolvedIngredientLine } from "../content/schema";
 import {
   brewRatio,
   describeTimer,
+  formatFinishWindow,
   formatIngredient,
   formatQuantity,
   formatTarget,
@@ -246,6 +247,12 @@ describe("timers", () => {
     expect(
       describeTimer({ kind: "stopwatch", seconds: 210, autoStart: false }),
     ).toBe("Stopwatch, aim for 3:30");
+  });
+
+  it("formats a brew clock finish target or window", () => {
+    expect(formatFinishWindow(240)).toBe("4:00");
+    expect(formatFinishWindow([240, 300])).toBe("4:00–5:00");
+    expect(formatFinishWindow([300, 300])).toBe("5:00");
   });
 });
 

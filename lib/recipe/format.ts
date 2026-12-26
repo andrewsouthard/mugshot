@@ -235,6 +235,17 @@ export function formatDuration(seconds: number): string {
   return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+/** "4:00" or "4:00–5:00" for a brew clock target. */
+export function formatFinishWindow(
+  finishSeconds: number | [number, number],
+): string {
+  if (typeof finishSeconds === "number") return formatDuration(finishSeconds);
+  const [minimum, maximum] = finishSeconds;
+  return minimum === maximum
+    ? formatDuration(minimum)
+    : `${formatDuration(minimum)}–${formatDuration(maximum)}`;
+}
+
 export function describeTimer(timer: Timer): string {
   const duration = formatDuration(timer.seconds);
   return timer.kind === "countdown"
