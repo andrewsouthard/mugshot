@@ -71,11 +71,12 @@ describe("fuzzy matching", () => {
 });
 
 describe("filters", () => {
-  const [frenchPress, sidecar] = recipes;
+  const frenchPress = recipes.find((recipe) => recipe.id === "french-press")!;
+  const sidecar = recipes.find((recipe) => recipe.id === "sidecar")!;
 
   it("lists facet values", () => {
     const options = facetOptions(recipes);
-    expect(options.type).toEqual(["cocktail", "coffee"]);
+    expect(options.type).toEqual(["cocktail", "coffee", "mixer"]);
   });
 
   it("ORs within a facet and ANDs across facets", () => {

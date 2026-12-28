@@ -1,0 +1,75 @@
+{
+  "id": "espresso-martini",
+  "name": "Espresso Martini",
+  "type": "cocktail",
+  "description": "A shaken coffee cocktail in equal parts vodka, coffee liqueur and fresh espresso, topped with a fine foam.",
+  "serves": 2,
+  "glass": "coupe",
+  "method": "shake",
+  "equipment": [
+    "shaker",
+    "jigger",
+    "hawthorne strainer",
+    "fine strainer",
+    "coupe"
+  ],
+  "ingredients": [
+    {
+      "ingredient": "vodka",
+      "amount": 1.5,
+      "unit": "oz"
+    },
+    {
+      "ingredient": "coffee-liqueur",
+      "amount": 1.5,
+      "unit": "oz"
+    },
+    {
+      "ingredient": "espresso",
+      "amount": 1.5,
+      "unit": "oz",
+      "note": "freshly pulled double shot"
+    },
+    {
+      "ingredient": "simple-syrup",
+      "amount": 0.75,
+      "unit": "oz",
+      "note": "adjust to taste",
+      "optional": true
+    },
+    {
+      "ingredient": "coffee-beans",
+      "unit": "to-taste",
+      "note": "three per glass, for garnish"
+    }
+  ],
+  "steps": [
+    {
+      "text": "Chill two coupes with ice and water while you build the drink."
+    },
+    {
+      "text": "Pull {espresso} fresh and let it sit for about 30 seconds so it is not scalding."
+    },
+    {
+      "text": "Add {vodka}, {coffee-liqueur}, {espresso} and {simple-syrup} (if using) to the shaker."
+    },
+    {
+      "text": "Fill the shaker with ice and shake hard to build the foam.",
+      "timer": {
+        "kind": "countdown",
+        "seconds": 15,
+        "autoStart": false
+      }
+    },
+    {
+      "text": "Dump the ice from the coupes and double strain the drink into them."
+    },
+    {
+      "text": "Garnish each glass with three coffee beans."
+    }
+  ],
+  "illustration": null,
+  "source": {
+    "name": "House recipe"
+  }
+}

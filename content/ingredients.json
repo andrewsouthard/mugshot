@@ -14,5 +14,8 @@
   { "id": "cinnamon-stick", "name": "cinnamon stick", "category": "garnish" },
   { "id": "coffee-beans", "name": "coffee beans", "category": "coffee" },
   { "id": "cold-brew-concentrate", "name": "cold brew concentrate", "category": "coffee" },
+  { "id": "espresso", "name": "espresso", "category": "coffee" },
+  { "id": "coffee-liqueur", "name": "coffee liqueur", "category": "liqueur" },
+  { "id": "simple-syrup", "name": "simple syrup", "category": "sweetener" },
   { "id": "water", "name": "water", "category": "water" }
 ]
