@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getRecipe, getRecipeBundle } from "@/lib/content/load";
 import { SITE_NAME } from "@/lib/site";
+import { TYPE_EYEBROW } from "@/lib/recipe/types";
 
 export const alt = "Recipe card";
 export const size = { width: 1200, height: 630 };
@@ -52,7 +53,7 @@ export default async function OpenGraphImage(props: {
         </svg>
         {SITE_NAME}
         <div style={{ marginLeft: "auto", fontSize: 24, color: "#c23f55" }}>
-          {recipe.type === "coffee" ? "FROM THE CAFÉ" : "FROM THE BAR"}
+          {TYPE_EYEBROW[recipe.type].toUpperCase()}
         </div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { getRecipe, getRecipeBundle } from "@/lib/content/load";
 import { recipeJsonLd, serializeJsonLd } from "@/lib/recipe/json-ld";
+import { TYPE_EYEBROW } from "@/lib/recipe/types";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { RecipeView } from "./recipe-view";
 import { SiteHeader } from "@/components/site-header";
@@ -62,7 +63,7 @@ export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
         <div className="mt-6 grid items-center gap-8 border-b border-line pb-8 sm:grid-cols-[1fr_auto] sm:pb-10">
           <div>
             <p className="eyebrow">
-              {recipe.type === "coffee" ? "From the café" : "From the bar"}
+              {TYPE_EYEBROW[recipe.type]}
             </p>
             <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-6xl">
               {recipe.name}

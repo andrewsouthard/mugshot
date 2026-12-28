@@ -1,0 +1,22 @@
+{
+  "id": "cold-brew-concentrate",
+  "name": "Cold Brew Concentrate",
+  "type": "coffee",
+  "description": "A 1:4 cold-steeped concentrate for coffee liqueur: coarse coffee steeped for 16 hours, strained and bottled.",
+  "serves": 1,
+  "method": "steep",
+  "equipment": ["jar with lid", "scale", "fine-mesh strainer", "nut-milk bag or coffee filter", "bottle"],
+  "ingredients": [
+    { "ingredient": "coffee-beans", "amount": 85, "unit": "g", "note": "coarsely ground" },
+    { "ingredient": "water", "amount": 340, "unit": "g", "note": "cold or room temperature" }
+  ],
+  "steps": [
+    { "text": "Grind {coffee-beans} coarsely, like coarse cornmeal. A fine grind turns bitter and muddy over a long steep." },
+    { "text": "Put the coffee in a jar, add {water} and stir so no dry pockets remain." },
+    { "text": "Seal and steep for 12–18 hours on the counter or in the fridge — around 16 hours is the sweet spot." },
+    { "text": "Strain through a fine-mesh strainer lined with a nut-milk bag or coffee filter, then bottle." },
+    { "text": "Refrigerate and use within two weeks. Makes about 1½ cups of concentrate." }
+  ],
+  "illustration": null,
+  "source": { "name": "House recipe" }
+}

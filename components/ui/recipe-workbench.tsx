@@ -21,6 +21,7 @@ export function RecipeWorkbench({
   onServingsChange,
   volume: controlledVolume,
   onVolumeChange,
+  displays = VOLUME_DISPLAYS,
 }: {
   ingredients: ResolvedIngredientLine[];
   serves?: number;
@@ -30,10 +31,13 @@ export function RecipeWorkbench({
   onServingsChange?: (value: number) => void;
   volume?: VolumeDisplay;
   onVolumeChange?: (value: VolumeDisplay) => void;
+  /** Volume displays offered in the toggle; defaults to every format. */
+  displays?: readonly VolumeDisplay[];
 }) {
   const [localVolume, setLocalVolume] = useState<VolumeDisplay>(defaultVolume);
   const [localCount, setLocalCount] = useState(serves);
   const volume = controlledVolume ?? localVolume;
+  const shownVolume = displays.includes(volume) ? volume : displays[0];
   const count = servings ?? localCount;
   const setVolume = onVolumeChange ?? setLocalVolume;
   const setCount = onServingsChange ?? setLocalCount;
@@ -56,16 +60,14 @@ export function RecipeWorkbench({
             variant="outline"
             size="sm"
             spacing={0}
-            value={[volume]}
+            value={[shownVolume]}
             onValueChange={(next) => {
               // Pressing the active unit again would leave none selected.
-              const unit = VOLUME_DISPLAYS.find((candidate) =>
-                next.includes(candidate),
-              );
+              const unit = displays.find((candidate) => next.includes(candidate));
               if (unit) setVolume(unit);
             }}
           >
-            {VOLUME_DISPLAYS.map((unit) => (
+            {displays.map((unit) => (
               <ToggleGroupItem key={unit} value={unit}>
                 {unit}
               </ToggleGroupItem>
@@ -73,7 +75,7 @@ export function RecipeWorkbench({
           </ToggleGroup>
         )}
       </div>
-      {convertible && volume === "parts" && (
+      {convertible && shownVolume === "parts" && (
         <p className="mt-4 text-sm text-ink-muted">
           Use a full jigger as 1 part, and the same measure throughout. Amounts
           scale with servings; your jigger size sets the drink size.
@@ -84,7 +86,7 @@ export function RecipeWorkbench({
         ingredients={ingredients}
         options={{
           scale: count / serves,
-          volume: convertible ? volume : undefined,
+          volume: convertible ? shownVolume : undefined,
           partMl: partSizeMl(ingredients),
         }}
       />

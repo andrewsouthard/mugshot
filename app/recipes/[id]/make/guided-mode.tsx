@@ -68,6 +68,7 @@ import {
   type DisplayOptions,
   type VolumeDisplay,
 } from "@/lib/recipe/format";
+import { volumeFor } from "@/lib/recipe/types";
 import { cn } from "@/lib/utils";
 
 const SWIPE_PX = 60;
@@ -347,7 +348,7 @@ export function GuidedMode({ recipe }: { recipe: ResolvedRecipe }) {
 
   const options: DisplayOptions = {
     scale: session.servings / recipe.serves,
-    volume: recipe.type === "cocktail" ? volume : undefined,
+    volume: volumeFor(recipe.type, volume),
     partMl: partSizeMl(recipe.ingredients),
   };
 
