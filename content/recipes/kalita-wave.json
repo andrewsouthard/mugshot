@@ -15,7 +15,7 @@
   "steps": [
     { "text": "Place a Kalita Wave filter in the dripper and rinse with hot water. Discard the rinse water." },
     { "text": "Weigh 23g coffee and grind on a medium setting, like table salt. Add it to the filter and level the bed." },
-    { "text": "Start the brew timer and bloom with 50–60g of water.", "startsClock": true },
+    { "text": "Bloom with 50–60g of water.", "startsClock": true },
     { "text": "At 0:35, pour heavy to 150g.", "target": { "ingredient": "water", "amount": 150, "unit": "g" }, "atSeconds": 35 },
     { "text": "At 1:05, pour slow and steady to 250g.", "target": { "ingredient": "water", "amount": 250, "unit": "g" }, "atSeconds": 65 },
     { "text": "At 1:38, pour to 310g.", "target": { "ingredient": "water", "amount": 310, "unit": "g" }, "atSeconds": 98 },

@@ -9,7 +9,7 @@ import {
   type DisplayOptions,
 } from "@/lib/recipe/format";
 
-/** Steps with a timer or a target weight get a chip. */
+/** Steps with a timer, brew target or pour time get a chip. */
 export function StepList({
   steps,
   ingredients,
@@ -33,6 +33,11 @@ export function StepList({
             {step.timer && (
               <Chip icon={<TimerGlyph />} label={describeTimer(step.timer)}>
                 {formatDuration(step.timer.seconds)}
+              </Chip>
+            )}
+            {step.startsClock && (
+              <Chip icon={<TimerGlyph />} label="Starts the brew timer">
+                Start brew timer
               </Chip>
             )}
             {step.atSeconds !== undefined && (

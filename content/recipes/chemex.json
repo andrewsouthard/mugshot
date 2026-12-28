@@ -16,7 +16,7 @@
     { "text": "Place a Chemex paper filter in the Chemex and rinse with hot water. Discard the rinse water." },
     { "text": "Weigh 45g coffee and grind on medium-coarse setting, like kosher salt." },
     { "text": "Add ground coffee to the filter and shake to level the bed." },
-    { "text": "Start the brew timer and add 100g of water to bloom the coffee, wetting all grounds.", "target": { "ingredient": "water", "amount": 100, "unit": "g" }, "startsClock": true },
+    { "text": "Add 100g of water to bloom the coffee, wetting all grounds.", "target": { "ingredient": "water", "amount": 100, "unit": "g" }, "startsClock": true },
     { "text": "At 0:30, pour in a circular motion to 200g total.", "target": { "ingredient": "water", "amount": 200, "unit": "g" }, "atSeconds": 30 },
     { "text": "At 1:00, when the water has drained about 1 cm, pour in a circular motion to 300g total.", "target": { "ingredient": "water", "amount": 300, "unit": "g" }, "atSeconds": 60 },
     { "text": "At 1:30, pour in a circular motion to 400g total.", "target": { "ingredient": "water", "amount": 400, "unit": "g" }, "atSeconds": 90 },

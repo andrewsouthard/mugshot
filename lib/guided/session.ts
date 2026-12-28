@@ -29,6 +29,8 @@ export type Session = {
   timers: Record<number, TimerState>;
   /** Continuous clock across steps, for pour-over recipes. */
   brewClock?: TimerState;
+  /** Highest timed step index whose scheduled time has already chirped. */
+  brewAlertedStep?: number;
   updatedAt: number;
 };
 

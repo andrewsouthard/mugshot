@@ -121,12 +121,17 @@ A public, installable PWA of home bartending and barista recipes. There is no ba
 Route: `/recipes/[id]/make`. It's full screen, and the screen stays on (Wake Lock) for the whole session.
 
 1. **Prep:** a checklist of scaled ingredients and equipment and a Manual/Auto advance toggle (remembered on the device). A Start button begins the steps.
-2. **Steps:** one step per screen.
+2. **Steps:** one step per screen, except that timed pour-over pours share one Pour screen.
    - Large text, with the ingredients the step references shown with their amounts.
    - Next/back buttons, swipe, and a progress indicator.
-   - In Auto mode, untimed steps continue after a short reading delay; timed steps, including brew-clock pours, always wait for Next.
+   - In Auto mode, untimed steps continue after a short reading delay; steps with timers wait for Next.
    - If the step has a timer, it gets a big start/pause/reset control. `autoStart` timers begin when you arrive on the step.
-   - When a recipe has a `brewClock`, a bar at the top of the start step and every step after it shows elapsed brew time and the finish target. Tapping **Start brew timer** on the `startsClock` step starts it, and it keeps running across steps. Steps with `atSeconds` show their target time and how many seconds are left or past.
+   - When a recipe has a `brewClock`, the timed stages from the `startsClock` bloom through the last `atSeconds` pour share a live Pour screen:
+     - The bloom screen has a **Start bloom timer** button. Tapping it as the bloom pour begins starts the continuous brew clock, so the clock starts with the bloom rather than on a later step.
+     - A bar at the top shows elapsed brew time and the finish target or window, including when the window opens or is passed. The same bar stays on the post-pour drain/remove steps.
+     - The current pour shows its scaled target, step text, scheduled time, and whether it is running late. The next pour shows its target and a countdown; the timeline lists every scheduled stage with Done, Now, and Next states and an overall progress bar.
+     - The active pour follows elapsed brew time on its own in both Manual and Auto. Each scheduled timed pour beeps and flashes once when its `atSeconds` arrives; the bloom itself doesn't alert.
+     - In Manual, **Continue** becomes available once the final pour is due and waits for a tap. In Auto, the screen hands off after the same short reading delay once the final pour is due. The handoff goes to the first post-pour step (drain, remove, or done), where normal Auto timing resumes; the brew clock keeps running in the bar.
    - When a countdown finishes: a beep (Web Audio), vibration where supported (iOS Safari has none), and a visual flash. It doesn't move to the next step on its own.
    - Timers and brew clocks are computed from the time they started, not from counting ticks, so they stay accurate when the phone sleeps or you switch apps.
 3. **Done:** a serve/garnish reminder, then make it again or finish.
