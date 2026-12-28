@@ -194,6 +194,7 @@ describe("loadRecipeBundle", () => {
     expect(bundle.recipes.map((r) => r.id)).toEqual([
       "aeropress-espresso",
       "chemex",
+      "espresso-martini",
       "french-press",
       "hot-toddy",
       "kalita-wave",
