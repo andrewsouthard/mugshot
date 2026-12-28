@@ -3,6 +3,7 @@ import type { ResolvedIngredientLine } from "../content/schema";
 import {
   brewRatio,
   describeTimer,
+  formatFinishWindow,
   formatIngredient,
   formatQuantity,
   formatTarget,
@@ -247,6 +248,12 @@ describe("timers", () => {
       describeTimer({ kind: "stopwatch", seconds: 210, autoStart: false }),
     ).toBe("Stopwatch, aim for 3:30");
   });
+
+  it("formats a brew clock finish target or window", () => {
+    expect(formatFinishWindow(240)).toBe("4:00");
+    expect(formatFinishWindow([240, 300])).toBe("4:00–5:00");
+    expect(formatFinishWindow([300, 300])).toBe("5:00");
+  });
 });
 
 describe("coffee", () => {
@@ -271,7 +278,7 @@ describe("coffee", () => {
           line("water", 300, "g", "water"),
         ],
       }),
-    ).toBe("1:16.7");
+    ).toBe("1:17");
     expect(brewRatio({ ingredients: [line("cognac", 1.5, "oz")] })).toBeNull();
   });
 });

@@ -17,7 +17,6 @@ export function recipeJsonLd(recipe: ResolvedRecipe, url: URL) {
     }),
     recipeCategory: recipe.type === "cocktail" ? "Cocktail" : "Coffee",
     cookingMethod: recipe.method,
-    keywords: recipe.tags.join(", "),
     recipeYield: `${recipe.serves} ${recipe.serves === 1 ? "serving" : "servings"}`,
     recipeIngredient: recipe.ingredients.map((line) =>
       [

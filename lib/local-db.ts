@@ -6,7 +6,7 @@
 
 const DB_NAME = "mugshot";
 const DB_VERSION = 1;
-export const STORES = ["sessions", "favorites", "notes"] as const;
+export const STORES = ["sessions"] as const;
 export type Store = (typeof STORES)[number];
 
 let opening: Promise<IDBDatabase | null> | undefined;

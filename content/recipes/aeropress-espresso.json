@@ -1,0 +1,22 @@
+{
+  "id": "aeropress-espresso",
+  "name": "Aeropress Espresso",
+  "type": "coffee",
+  "description": "A quick, concentrated Aeropress shot: 17 g coffee and 55 g water, steeped briefly and pressed into a mug.",
+  "serves": 1,
+  "method": "aeropress",
+  "equipment": ["aeropress", "paper filter", "kettle", "burr grinder", "scale", "timer", "mug"],
+  "brew": { "waterTempC": 90, "grind": "fine, like table salt" },
+  "ingredients": [
+    { "ingredient": "coffee-beans", "amount": 17, "unit": "g" },
+    { "ingredient": "water", "amount": 55, "unit": "g", "note": "filtered, 194°F (90°C)" }
+  ],
+  "steps": [
+    { "text": "Press the plunger so it sits about halfway through the cylinder. Add the coffee to the Aeropress." },
+    { "text": "Pour {water} in all at once and let it steep for 30–45 seconds.", "timer": { "kind": "countdown", "seconds": 45, "autoStart": false } },
+    { "text": "Put on the cap and press the plunger down to push the coffee out." },
+    { "text": "Serve in a mug. Use a mug rather than a glass—the pressure needed to press the coffee can break glass." }
+  ],
+  "illustration": null,
+  "source": { "name": "Recipe card" }
+}

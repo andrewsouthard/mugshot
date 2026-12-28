@@ -70,17 +70,12 @@ export default async function RecipePage(props: PageProps<"/recipes/[id]">) {
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-muted">
               {recipe.description}
             </p>
-            <ul aria-label="Tags" className="mt-5 flex flex-wrap gap-2">
+            <ul aria-label="Method" className="mt-5 flex flex-wrap gap-2">
               <li>
                 <Badge variant="brand" className="capitalize">
                   {recipe.method}
                 </Badge>
               </li>
-              {recipe.tags.map((tag) => (
-                <li key={tag}>
-                  <Badge variant="outline">{tag}</Badge>
-                </li>
-              ))}
             </ul>
           </div>
           <div className="flex min-h-48 items-center justify-center rounded-card border border-line bg-sunken px-12 py-6 sm:min-h-60 sm:px-16">

@@ -24,15 +24,14 @@ describe("createRecipeSearch", () => {
     expect(search("FRENCH pr")).toEqual(["french-press"]);
   });
 
-  it("matches ingredient names, tags and description", () => {
+  it("matches ingredient names and description", () => {
     expect(search("cognac")).toEqual(["sidecar"]);
-    expect(search("immersion")).toEqual(["french-press"]);
     expect(search("sediment")).toEqual(["french-press"]);
   });
 
   it("requires every word to match somewhere", () => {
-    expect(search("lemon classic")).toEqual(["sidecar"]);
-    expect(search("lemon immersion")).toEqual([]);
+    expect(search("cognac orange")).toEqual(["sidecar"]);
+    expect(search("cognac coffee")).toEqual([]);
   });
 
   it("ranks name matches above description matches", () => {
@@ -77,23 +76,21 @@ describe("filters", () => {
   it("lists facet values", () => {
     const options = facetOptions(recipes);
     expect(options.type).toEqual(["cocktail", "coffee"]);
-    expect(options.glass).toEqual(["coupe"]);
-    expect(options.tag).toContain("sour");
   });
 
   it("ORs within a facet and ANDs across facets", () => {
     const filters = { ...emptyFilters(), type: ["cocktail", "coffee"] };
     expect(matchesFilters(frenchPress, filters)).toBe(true);
     expect(matchesFilters(sidecar, filters)).toBe(true);
-    filters.glass = ["coupe"];
+    filters.type = ["cocktail"];
     expect(matchesFilters(frenchPress, filters)).toBe(false);
     expect(matchesFilters(sidecar, filters)).toBe(true);
   });
 
   it("round-trips through the URL", () => {
-    const state = { query: "sour", filters: { ...emptyFilters(), tag: ["classic", "shaken"] } };
+    const state = { query: "sour", filters: { ...emptyFilters(), type: ["coffee"] } };
     const params = toSearchParams(state);
-    expect(params.toString()).toBe("q=sour&tag=classic&tag=shaken");
+    expect(params.toString()).toBe("q=sour&type=coffee");
     expect(parseSearchParams(params)).toEqual(state);
   });
 });

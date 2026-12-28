@@ -6,7 +6,6 @@ import { ToggleGroup, ToggleGroupItem } from "./toggle-group";
 export type Mode = "system" | "cafe" | "bar";
 
 const MODES: Array<[Mode, string]> = [
-  ["system", "Auto"],
   ["cafe", "Café"],
   ["bar", "Bar"],
 ];
@@ -48,11 +47,11 @@ export function ModeSwitch() {
       variant="outline"
       size="sm"
       spacing={0}
-      value={[mode]}
+      value={mode === "system" ? [] : [mode]}
       onValueChange={(next) => {
-        // Pressing the active mode again would leave none selected.
+        // Pressing the active mode again clears the override (back to system).
         const pressed = MODES.find(([value]) => next.includes(value));
-        if (pressed) write(pressed[0]);
+        write(pressed ? pressed[0] : "system");
       }}
     >
       {MODES.map(([value, label]) => (

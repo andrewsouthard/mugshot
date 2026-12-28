@@ -82,7 +82,7 @@ export function SearchView({
           <Input
             type="search"
             aria-label="Search recipes"
-            placeholder="Search by name, ingredient or tag"
+            placeholder="Search by name, ingredient or description"
             className="h-12 bg-paper pl-9"
             value={state.query}
             disabled={!onChange}

@@ -13,7 +13,6 @@ function recipe(overrides: Record<string, unknown> = {}) {
     name: "Gimlet",
     type: "cocktail",
     description: "Gin and lime.",
-    tags: ["sour"],
     serves: 1,
     method: "shake",
     equipment: ["shaker"],
@@ -127,12 +126,79 @@ describe("validateContent", () => {
     ]);
     expect(issues).toHaveLength(2);
   });
+
+  it("rejects a finish window whose maximum is before its minimum", () => {
+    const issues = issuesFor(catalog, [
+      file(recipe({
+        brewClock: { finishSeconds: [300, 240] },
+        steps: [{ text: "Bloom.", startsClock: true }],
+      })),
+    ]);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toContain("finishSeconds");
+    expect(issues[0]).toContain("minimum must not exceed maximum");
+  });
+
+  it("requires an ordered brew clock start and target times", () => {
+    const issues = issuesFor(catalog, [
+      file(recipe({
+        brewClock: { finishSeconds: [240, 300] },
+        steps: [
+          { text: "Pour.", atSeconds: 30 },
+          { text: "Bloom.", startsClock: true, atSeconds: 60 },
+          { text: "Pour again.", atSeconds: 30 },
+        ],
+      })),
+    ]);
+    expect(issues).toEqual([
+      "recipes/gimlet.json: step 1 has atSeconds before the brew clock starts",
+      "recipes/gimlet.json: step 2 can't set both startsClock and atSeconds",
+      "recipes/gimlet.json: step 3 atSeconds must be later than the previous timed step",
+    ]);
+  });
+
+  it('requires exactly one "startsClock" step when brewClock is set', () => {
+    const issues = issuesFor(catalog, [
+      file(recipe({
+        brewClock: {},
+        steps: [{ text: "Bloom." }, { text: "Pour." }],
+      })),
+    ]);
+    expect(issues).toEqual([
+      'recipes/gimlet.json: brewClock requires exactly one step with "startsClock": true',
+    ]);
+  });
+
+  it("requires brewClock for clock fields and forbids mixing in timers", () => {
+    const timer = { kind: "countdown", seconds: 10, autoStart: false };
+    const issues = issuesFor(catalog, [
+      file(recipe({
+        steps: [
+          { text: "Bloom.", startsClock: true },
+          { text: "Pour.", atSeconds: 30, timer },
+        ],
+      })),
+    ]);
+    expect(issues).toEqual([
+      "recipes/gimlet.json: step 1 uses brew clock timing, but the recipe has no brewClock",
+      "recipes/gimlet.json: step 2 uses brew clock timing, but the recipe has no brewClock",
+      "recipes/gimlet.json: step 2 can't set both atSeconds and timer",
+    ]);
+  });
 });
 
 describe("loadRecipeBundle", () => {
   it("loads the real content", () => {
     const bundle = loadRecipeBundle();
     expect(bundle.hash).toMatch(/^[0-9a-f]{12}$/);
-    expect(bundle.recipes.map((r) => r.id)).toEqual(["french-press", "sidecar"]);
+    expect(bundle.recipes.map((r) => r.id)).toEqual([
+      "aeropress-espresso",
+      "chemex",
+      "espresso-martini",
+      "french-press",
+      "hot-toddy",
+      "kalita-wave",
+      "sidecar",
+    ]);
   });
 });

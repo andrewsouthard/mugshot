@@ -70,6 +70,8 @@ export function validateContent(
       }
     }
 
+    let clockStarted = false;
+    let lastAtSeconds: number | undefined;
     recipe.steps.forEach((step, index) => {
       const stepName = `step ${index + 1}`;
       for (const [, id] of step.text.matchAll(PLACEHOLDER)) {
@@ -80,7 +82,38 @@ export function validateContent(
       if (step.target && !lineIds.has(step.target.ingredient)) {
         issues.push(`${where}: ${stepName} target "${step.target.ingredient}" isn't one of the recipe's ingredients`);
       }
+
+      const usesClock = step.startsClock || step.atSeconds !== undefined;
+      if (usesClock && !recipe.brewClock) {
+        issues.push(`${where}: ${stepName} uses brew clock timing, but the recipe has no brewClock`);
+      }
+      if (step.startsClock && step.atSeconds !== undefined) {
+        issues.push(`${where}: ${stepName} can't set both startsClock and atSeconds`);
+      }
+      if (step.startsClock && step.timer) {
+        issues.push(`${where}: ${stepName} can't set both startsClock and timer`);
+      }
+      if (step.atSeconds !== undefined && step.timer) {
+        issues.push(`${where}: ${stepName} can't set both atSeconds and timer`);
+      }
+      if (step.startsClock) clockStarted = true;
+      if (step.atSeconds !== undefined) {
+        if (!clockStarted) {
+          issues.push(`${where}: ${stepName} has atSeconds before the brew clock starts`);
+        }
+        if (lastAtSeconds !== undefined && step.atSeconds <= lastAtSeconds) {
+          issues.push(`${where}: ${stepName} atSeconds must be later than the previous timed step`);
+        }
+        lastAtSeconds = step.atSeconds;
+      }
     });
+
+    if (recipe.brewClock) {
+      const starts = recipe.steps.filter((step) => step.startsClock).length;
+      if (starts !== 1) {
+        issues.push(`${where}: brewClock requires exactly one step with "startsClock": true`);
+      }
+    }
 
     recipes.push({
       ...recipe,

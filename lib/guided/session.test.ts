@@ -3,11 +3,13 @@ import { loadRecipeBundle } from "../content/load";
 import {
   countdownsToAlert,
   displaySeconds,
+  elapsedSeconds,
   newSession,
   pauseTimer,
   resumableSession,
   SESSION_MAX_AGE_MS,
   startTimer,
+  targetTiming,
 } from "./session";
 
 const { recipes } = loadRecipeBundle();
@@ -43,6 +45,16 @@ describe("timers", () => {
     expect(countdownsToAlert(sidecar, session, 12_000)).toEqual([3]);
     session.timers[3] = { ...session.timers[3], alerted: true };
     expect(countdownsToAlert(sidecar, session, 20_000)).toEqual([]);
+  });
+
+  it("tracks a brew clock's elapsed time and distance from target times", () => {
+    expect(elapsedSeconds(undefined, 1_000)).toBe(0);
+    const clock = startTimer(undefined, 1_000);
+    expect(elapsedSeconds(clock, 31_999)).toBe(30);
+    expect(targetTiming(30, clock, 31_999)).toEqual({ status: "now", seconds: 0 });
+    expect(targetTiming(60, clock, 43_000)).toEqual({ status: "left", seconds: 18 });
+    expect(targetTiming(60, clock, 79_000)).toEqual({ status: "past", seconds: 18 });
+    expect(targetTiming(60, undefined, 78_000)).toBeNull();
   });
 });
 
