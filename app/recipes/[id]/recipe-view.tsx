@@ -16,6 +16,7 @@ import {
   type DisplayOptions,
   type VolumeDisplay,
 } from "@/lib/recipe/format";
+import { volumeDisplays, volumeFor } from "@/lib/recipe/types";
 
 export function RecipeView({ recipe }: { recipe: ResolvedRecipe }) {
   const [servings, setServings] = useState(recipe.serves);
@@ -27,7 +28,7 @@ export function RecipeView({ recipe }: { recipe: ResolvedRecipe }) {
   );
   const options: DisplayOptions = {
     scale: servings / recipe.serves,
-    volume: recipe.type === "cocktail" ? volume : undefined,
+    volume: volumeFor(recipe.type, volume),
     partMl: partSizeMl(recipe.ingredients),
   };
   const ingredients = recipe.ingredients.map((line) =>
@@ -56,6 +57,7 @@ export function RecipeView({ recipe }: { recipe: ResolvedRecipe }) {
             onServingsChange={setServings}
             volume={volume}
             onVolumeChange={setVolume}
+            displays={volumeDisplays(recipe.type)}
             noun={["serving", "servings"]}
           />
           {recipe.type === "cocktail" && (

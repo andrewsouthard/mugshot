@@ -12,7 +12,8 @@ export type GlassName =
   | "highball"
   | "mug"
   | "cup"
-  | "latte";
+  | "latte"
+  | "jar";
 
 export type Ice = "cubed" | "large cube" | "crushed" | "none";
 
@@ -25,6 +26,7 @@ export const glassLabel: Record<GlassName, string> = {
   mug: "Mug",
   cup: "Cup & saucer",
   latte: "Latte glass",
+  jar: "Mason jar",
 };
 
 function isGlassName(glass: string | undefined): glass is GlassName {
@@ -87,6 +89,13 @@ const GLASSES: Record<GlassName, Geometry> = {
     bowl: "M17.2 36 H46.8 L45 56.5 Q44.3 62 38 62 H26 Q19.7 62 19 56.5 Z",
     top: 38,
     bottom: 62,
+  },
+  jar: {
+    outline:
+      "M16 10 H48 V19 H16 Z M19 19 V70 Q19 72 21 72 H43 Q45 72 45 70 V19",
+    bowl: "M20.5 21 H43.5 V69.5 Q43.5 70.5 42.5 70.5 H21.5 Q20.5 70.5 20.5 69.5 Z",
+    top: 22,
+    bottom: 70,
   },
 };
 
@@ -253,6 +262,7 @@ type CoffeeBrewerName =
   | "chemex"
   | "kalita-wave"
   | "aeropress"
+  | "cold-brew"
   | "pour-over";
 
 const BREWER_LABELS: Record<CoffeeBrewerName, string> = {
@@ -260,6 +270,7 @@ const BREWER_LABELS: Record<CoffeeBrewerName, string> = {
   chemex: "a Chemex",
   "kalita-wave": "a Kalita Wave",
   aeropress: "an AeroPress",
+  "cold-brew": "a cold-brew jar",
   "pour-over": "a pour-over dripper",
 };
 
@@ -268,6 +279,7 @@ function coffeeBrewer(recipe: {
   method?: string;
 }): CoffeeBrewerName {
   const name = recipe.name.toLowerCase();
+  if (name.includes("cold brew")) return "cold-brew";
   if (name.includes("chemex")) return "chemex";
   if (name.includes("kalita")) return "kalita-wave";
   if (name.includes("aeropress") || name.includes("aero press")) {
@@ -497,6 +509,55 @@ function CoffeeBrewer({
     );
   }
 
+  if (brewer === "cold-brew") {
+    const inner = "M19 22 H45 V66 Q45 72 38 72 H26 Q19 72 19 66 Z";
+    return (
+      <svg
+        viewBox="0 0 64 80"
+        width={size}
+        height={(size * 80) / 64}
+        role="img"
+        aria-label={title ?? "Cold brew jar"}
+        className={cn("shrink-0 overflow-visible", className)}
+      >
+        <defs>
+          <clipPath id={`${id}-cold-brew`}>
+            <path d={inner} />
+          </clipPath>
+        </defs>
+        <path d={inner} fill="var(--sunken)" opacity={0.55} />
+        <g clipPath={`url(#${id}-cold-brew)`}>
+          <rect x={0} y={34} width={64} height={38} fill={coffee} />
+          <rect
+            x={0}
+            y={34}
+            width={64}
+            height={0.9}
+            fill="white"
+            opacity={0.45}
+          />
+        </g>
+        <path d={inner} fill="none" {...stroke} />
+        <rect
+          x={16}
+          y={12}
+          width={32}
+          height={9}
+          rx={1.5}
+          fill="var(--surface)"
+          {...stroke}
+        />
+        <path
+          d="M26 40 H38 L36 60 H28 Z"
+          fill="var(--surface)"
+          opacity={0.75}
+          {...stroke}
+          strokeWidth={1.1}
+        />
+      </svg>
+    );
+  }
+
   const serverInner =
     "M24 43 H40 L44 65 Q45 70 38 70 H26 Q19 70 20 65 Z";
   return (
@@ -558,7 +619,11 @@ export function RecipeGlass({
       />
     );
   }
-  const glass = isGlassName(recipe.glass) ? recipe.glass : "rocks";
+  const glass = isGlassName(recipe.glass)
+    ? recipe.glass
+    : recipe.type === "mixer"
+      ? "jar"
+      : "rocks";
   return (
     <GlassFill
       glass={glass}

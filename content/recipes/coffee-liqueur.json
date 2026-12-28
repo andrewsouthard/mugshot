@@ -1,0 +1,28 @@
+{
+  "id": "coffee-liqueur",
+  "name": "Coffee Liqueur",
+  "type": "mixer",
+  "description": "A homemade coffee liqueur: vodka, dark sugar syrup, cold brew concentrate and vanilla. Rest 48 hours for a dry, coffee-forward pour.",
+  "serves": 1,
+  "glass": "jar",
+  "method": "steep",
+  "equipment": ["mason jar", "bowl or saucepan", "spoon", "funnel", "swing-top bottle"],
+  "ingredients": [
+    { "ingredient": "vodka", "amount": 14, "unit": "oz", "note": "1¾ cups; dark rum or reposado tequila also works" },
+    { "ingredient": "dark-sugar", "amount": 150, "unit": "g", "note": "¾ cup, dark or demerara" },
+    { "ingredient": "water", "amount": 4, "unit": "oz", "note": "½ cup, warm" },
+    { "ingredient": "cold-brew-concentrate", "amount": 6, "unit": "oz", "note": "¾ cup" },
+    { "ingredient": "vanilla-extract", "amount": 1, "unit": "barspoon", "note": "1 tsp, or one split vanilla bean" },
+    { "ingredient": "salt", "unit": "to-taste", "note": "a pinch", "optional": true },
+    { "ingredient": "cinnamon-stick", "amount": 1, "unit": "piece", "note": "or a strip of orange peel", "optional": true }
+  ],
+  "steps": [
+    { "text": "Stir {dark-sugar} into {water} until it dissolves into a simple syrup, then let it cool." },
+    { "text": "Pour the syrup into a mason jar and add {vodka}, {cold-brew-concentrate} and {vanilla-extract}." },
+    { "text": "Add {salt} (if using) and {cinnamon-stick} (if using), seal the jar and shake well." },
+    { "text": "Rest at least 48 hours, shaking once a day — a week is better, as the flavors marry and smooth out." },
+    { "text": "Strain out the cinnamon if used, funnel into a clean swing-top bottle and label it with the date." }
+  ],
+  "illustration": null,
+  "source": { "name": "House recipe" }
+}

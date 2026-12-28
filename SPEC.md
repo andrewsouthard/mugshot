@@ -51,12 +51,12 @@ A public, installable PWA of home bartending and barista recipes. There is no ba
 | ------------- | -------------------------- | ------------------------------------------------------- |
 | `id`          | string                     | must match the file name                                |
 | `name`        | string                     |                                                         |
-| `type`        | `"cocktail"` \| `"coffee"` |                                                         |
+| `type`        | `"cocktail"` \| `"coffee"` \| `"mixer"` | `mixer` is a house-made component to keep on the shelf: liqueur, syrup, shrub |
 | `description` | string                     | one or two sentences                                    |
 | `tags`        | string[]                   |                                                         |
 | `serves`      | number                     | the base yield that amounts are written for             |
 | `method`      | string                     | shake, stir, build, immersion, pour-over, espresso…     |
-| `glass`       | string?                    | cocktails                                               |
+| `glass`       | string?                    | cocktails and mixers; mixers default to a mason jar    |
 | `equipment`   | string[]                   | shown on the prep checklist                             |
 | `brew`        | object?                    | coffee: `waterTempC`, `grind`                           |
 | `brewClock`   | object?                    | pour-over clock: `finishSeconds` target or `[min, max]` |
@@ -84,6 +84,8 @@ A public, installable PWA of home bartending and barista recipes. There is no ba
 
 - Scale factor = chosen servings ÷ `serves`. It applies to ingredient amounts and step targets.
 - Cocktails: toggle between oz and ml (1 oz = 30 ml). Converted ml amounts round to the nearest 5 ml, or to the nearest 2.5 ml below 15 ml (¾ oz → 25 ml, ¼ oz → 7.5 ml). Oz amounts display as fractions (¼, ½, ¾).
+- Mixers (liqueurs, syrups, shrubs): toggle between oz and ml, like cocktails,
+  but no parts/jigger display.
 - Cocktails also have a parts display for a jigger or any consistent measure.
   The first required spirit is 1 part, falling back to the first required
   volume for spirit-free recipes. Parts use the original oz/ml proportions
@@ -106,7 +108,7 @@ A public, installable PWA of home bartending and barista recipes. There is no ba
 ## Features
 
 ### Browse and search
-- Home: a search box and a type filter (cocktail / coffee), with recipes shown as a card grid.
+- Home: a search box and a type filter (cocktail / coffee / mixer), with recipes shown as a card grid.
 - Results update as you type. Matching is by prefix and tolerates typos.
 - The query and filters live in the URL so a search can be shared.
 

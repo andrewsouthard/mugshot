@@ -1,5 +1,6 @@
 import type { ResolvedRecipe } from "../content/schema";
 import { formatIngredient, renderStepText } from "./format";
+import { TYPE_CATEGORY } from "./types";
 
 /** Amounts as written, so structured data matches the recipe file. */
 const AS_WRITTEN = { scale: 1 };
@@ -15,7 +16,7 @@ export function recipeJsonLd(recipe: ResolvedRecipe, url: URL) {
     ...(recipe.illustration && {
       image: new URL(`/illustrations/${recipe.illustration}`, url).href,
     }),
-    recipeCategory: recipe.type === "cocktail" ? "Cocktail" : "Coffee",
+    recipeCategory: TYPE_CATEGORY[recipe.type],
     cookingMethod: recipe.method,
     recipeYield: `${recipe.serves} ${recipe.serves === 1 ? "serving" : "servings"}`,
     recipeIngredient: recipe.ingredients.map((line) =>

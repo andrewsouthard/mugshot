@@ -111,7 +111,7 @@ server-safe.
 | `Badge` | shadcn; method, glass and flavor labels. `brand` (grapefruit) is our addition. |
 | `Card` | shadcn Card (`CardHeader`, `CardContent`, …) |
 | `Swatch` | liquid-colored dot for an ingredient category |
-| `GlassFill`, `RecipeGlass` | glassware illustration (8 vessels, optional ice). Coffee recipes are drawn as brewed coffee. |
+| `GlassFill`, `RecipeGlass` | glassware illustration (9 vessels, optional ice). Coffee recipes are drawn as the brewer; cold brew as a jar. Mixers default to the mason jar. |
 | `RatioBar` | proportions as a stacked bar with legend |
 | `IngredientList` | the spec: mono amount column, swatch, note |
 | `StepList` | numbered method with timer and target chips |

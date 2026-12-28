@@ -81,7 +81,7 @@ export const stepSchema = z.strictObject({
 export const recipeSchema = z.strictObject({
   id: kebabId,
   name: z.string().min(1),
-  type: z.enum(["cocktail", "coffee"]),
+  type: z.enum(["cocktail", "coffee", "mixer"]),
   description: z.string().min(1),
   serves: z.int().positive(),
   method: z.string().min(1),
