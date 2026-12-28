@@ -9,5 +9,9 @@
   { "id": "orange-peel", "name": "orange peel", "category": "garnish" },
   { "id": "cinnamon-stick", "name": "cinnamon stick", "category": "garnish" },
   { "id": "coffee-beans", "name": "coffee beans", "category": "coffee" },
-  { "id": "water", "name": "water", "category": "water" }
+  { "id": "water", "name": "water", "category": "water" },
+  { "id": "vodka", "name": "vodka", "category": "spirit" },
+  { "id": "coffee-liqueur", "name": "coffee liqueur", "category": "liqueur" },
+  { "id": "espresso", "name": "espresso", "category": "coffee" },
+  { "id": "simple-syrup", "name": "simple syrup", "category": "sweetener" }
 ]
