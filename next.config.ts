@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["100.117.187.81"],
   experimental: {
     agentFeedback: true,
+    agentUpgrade: "security",
     useOffline: true,
   },
 };
