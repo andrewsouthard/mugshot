@@ -26,7 +26,7 @@ describe("createRecipeSearch", () => {
 
   it("matches ingredient names and description", () => {
     expect(search("cognac")).toEqual(["sidecar"]);
-    expect(search("sediment")).toEqual(["french-press"]);
+    expect(search("silky")).toEqual(["french-press"]);
   });
 
   it("requires every word to match somewhere", () => {
