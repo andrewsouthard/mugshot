@@ -1,0 +1,79 @@
+{
+  "id": "orange-rosemary-shrub-spritz",
+  "name": "Orange–Rosemary Shrub Spritz",
+  "type": "cocktail",
+  "description": "A non-alcoholic winter spritz: orange–rosemary shrub, fresh lemon and a splash of strong black tea topped with club soda. Tannin and a pinch of salt stand in for bitters.",
+  "serves": 1,
+  "glass": "highball",
+  "method": "build",
+  "equipment": [
+    "jigger",
+    "highball glass",
+    "barspoon",
+    "shaker"
+  ],
+  "ingredients": [
+    {
+      "ingredient": "orange-rosemary-shrub",
+      "amount": 1,
+      "unit": "oz"
+    },
+    {
+      "ingredient": "lemon-juice",
+      "amount": 0.5,
+      "unit": "oz",
+      "note": "fresh"
+    },
+    {
+      "ingredient": "black-tea",
+      "amount": 0.5,
+      "unit": "oz",
+      "note": "brewed strong, about 2 tsp per 4 oz for 5 minutes, then cooled"
+    },
+    {
+      "ingredient": "salt",
+      "unit": "to-taste",
+      "note": "a pinch of fine salt"
+    },
+    {
+      "ingredient": "club-soda",
+      "amount": 3,
+      "unit": "oz",
+      "note": "cold"
+    },
+    {
+      "ingredient": "orange-peel",
+      "unit": "to-taste",
+      "note": "expressed, for garnish"
+    },
+    {
+      "ingredient": "rosemary",
+      "unit": "to-taste",
+      "note": "one sprig, for garnish"
+    }
+  ],
+  "steps": [
+    {
+      "text": "Chill the club soda first if it isn't already — 10–15 minutes in the freezer, no longer."
+    },
+    {
+      "text": "If the {orange-rosemary-shrub}, {lemon-juice} and {black-tea} are at room temperature, shake them hard with ice for 8–10 seconds and strain over fresh ice in the glass. If they are already cold, add them straight to the glass over ice and stir for 5 seconds."
+    },
+    {
+      "text": "Add a pinch of salt and stir once more. Never shake the soda — shaking knocks the carbonation out."
+    },
+    {
+      "text": "Top with the {club-soda}, poured slowly down the side of the glass."
+    },
+    {
+      "text": "Express the orange peel over the surface, rub it around the glass rim and drop it in. Swizzle in a rosemary sprig and leave it standing in the glass."
+    },
+    {
+      "text": "Stir once gently from the bottom and serve right away."
+    }
+  ],
+  "illustration": null,
+  "source": {
+    "name": "House recipe"
+  }
+}

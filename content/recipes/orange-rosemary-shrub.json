@@ -1,0 +1,90 @@
+{
+  "id": "orange-rosemary-shrub",
+  "name": "Orange–Rosemary Shrub",
+  "type": "mixer",
+  "description": "A winter drinking vinegar of orange, sugar, red wine vinegar and rosemary — tart, sweet and piney, and the base for an orange–rosemary shrub spritz. Ready in a day with the hot method; makes about 2 cups (16 one-ounce pours).",
+  "serves": 1,
+  "glass": "jar",
+  "method": "steep",
+  "equipment": [
+    "mason jar",
+    "saucepan",
+    "fine-mesh strainer",
+    "funnel",
+    "swing-top bottle"
+  ],
+  "ingredients": [
+    {
+      "ingredient": "orange",
+      "amount": 2,
+      "unit": "piece",
+      "note": "zest both first, then 2 cups chopped flesh and its juice; navel, Cara Cara or blood orange"
+    },
+    {
+      "ingredient": "superfine-sugar",
+      "amount": 250,
+      "unit": "g",
+      "note": "1¼ cups — less than the usual 1:1, orange is sweet enough"
+    },
+    {
+      "ingredient": "red-wine-vinegar",
+      "amount": 415,
+      "unit": "ml",
+      "note": "1¾ cups; apple cider vinegar for a rounder shrub"
+    },
+    {
+      "ingredient": "rosemary",
+      "amount": 3,
+      "unit": "piece",
+      "note": "sprigs, bruised — about 3 tbsp chopped needles"
+    },
+    {
+      "ingredient": "black-pepper",
+      "unit": "to-taste",
+      "note": "½ tsp cracked",
+      "optional": true
+    },
+    {
+      "ingredient": "salt",
+      "unit": "to-taste",
+      "note": "a pinch"
+    }
+  ],
+  "steps": [
+    {
+      "text": "Zest both oranges into the {superfine-sugar} and rub it in with your fingers until the sugar is wet and fragrant, then let it sit for 15 minutes."
+    },
+    {
+      "text": "Heat the {red-wine-vinegar} in a saucepan until steaming — about 160°F, never a boil — and pour it over the chopped orange flesh and its juice, the zested sugar, a pinch of salt and the cracked black pepper (if using) in a mason jar."
+    },
+    {
+      "text": "Steep warm for 30 minutes.",
+      "timer": {
+        "kind": "countdown",
+        "seconds": 1800,
+        "autoStart": false
+      }
+    },
+    {
+      "text": "Add the rosemary sprigs and steep 15 minutes more — any longer and the rosemary turns resinous and takes over.",
+      "timer": {
+        "kind": "countdown",
+        "seconds": 900,
+        "autoStart": false
+      }
+    },
+    {
+      "text": "Strain through a fine-mesh strainer, pressing the solids gently, and chill overnight."
+    },
+    {
+      "text": "Taste cold and adjust: a tablespoon more vinegar if too sweet, a tablespoon more sugar if too sharp. Funnel into a swing-top bottle, label it with the date and refrigerate — keeps 2–3 months."
+    },
+    {
+      "text": "No rush? Cold method instead: rest the zested sugar and orange flesh for 2 hours, add the vinegar and refrigerate 4–5 days, adding the rosemary on day 4 and straining on day 5."
+    }
+  ],
+  "illustration": null,
+  "source": {
+    "name": "House recipe"
+  }
+}
