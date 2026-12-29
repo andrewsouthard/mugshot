@@ -200,6 +200,8 @@ describe("loadRecipeBundle", () => {
       "french-press",
       "hot-toddy",
       "kalita-wave",
+      "orange-rosemary-shrub-spritz",
+      "orange-rosemary-shrub",
       "sidecar",
     ]);
   });
