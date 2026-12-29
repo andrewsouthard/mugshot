@@ -2,7 +2,7 @@
   "id": "orange-rosemary-shrub",
   "name": "Orange–Rosemary Shrub",
   "type": "mixer",
-  "description": "A winter drinking vinegar of orange, sugar, red wine vinegar and rosemary — tart, sweet and piney, and the base for an orange–rosemary shrub spritz. Ready in a day with the hot method; makes about 2 cups (16 one-ounce pours).",
+  "description": "A winter drinking vinegar of orange, sugar, apple cider vinegar and rosemary — tart, sweet and piney, and the base for an orange–rosemary shrub spritz. Ready in a day with the hot method; makes about 2 cups (16 one-ounce pours).",
   "serves": 1,
   "glass": "jar",
   "method": "steep",
@@ -27,10 +27,10 @@
       "note": "1¼ cups — less than the usual 1:1, orange is sweet enough"
     },
     {
-      "ingredient": "red-wine-vinegar",
+      "ingredient": "apple-cider-vinegar",
       "amount": 415,
       "unit": "ml",
-      "note": "1¾ cups; apple cider vinegar for a rounder shrub"
+      "note": "1¾ cups; red wine vinegar for a deeper, drier shrub"
     },
     {
       "ingredient": "rosemary",
@@ -55,7 +55,7 @@
       "text": "Zest both oranges into the {superfine-sugar} and rub it in with your fingers until the sugar is wet and fragrant, then let it sit for 15 minutes."
     },
     {
-      "text": "Heat the {red-wine-vinegar} in a saucepan until steaming — about 160°F, never a boil — and pour it over the chopped orange flesh and its juice, the zested sugar, a pinch of salt and the cracked black pepper (if using) in a mason jar."
+      "text": "Heat the {apple-cider-vinegar} in a saucepan until steaming — about 160°F, never a boil — and pour it over the chopped orange flesh and its juice, the zested sugar, a pinch of salt and the cracked black pepper (if using) in a mason jar."
     },
     {
       "text": "Steep warm for 30 minutes.",

@@ -2,7 +2,7 @@
   "id": "orange-rosemary-shrub-spritz",
   "name": "Orange–Rosemary Shrub Spritz",
   "type": "cocktail",
-  "description": "A non-alcoholic winter spritz: orange–rosemary shrub, fresh lemon and a splash of strong black tea topped with club soda. Tannin and a pinch of salt stand in for bitters.",
+  "description": "A non-alcoholic winter spritz: orange–rosemary shrub, fresh lemon and a splash of strong black tea topped with club soda. Tannin and a pinch of salt stand in for bitters — and a salt rim makes it.",
   "serves": 1,
   "glass": "highball",
   "method": "build",
@@ -33,7 +33,7 @@
     {
       "ingredient": "salt",
       "unit": "to-taste",
-      "note": "a pinch of fine salt"
+      "note": "a pinch of fine salt for the drink, plus flaky salt if you rim the glass"
     },
     {
       "ingredient": "club-soda",
@@ -53,6 +53,9 @@
     }
   ],
   "steps": [
+    {
+      "text": "Optional salt rim: wipe a wedge of lemon around half the rim of the glass and dip it in flaky salt. Half the rim only — the sip should change as you turn the glass."
+    },
     {
       "text": "Chill the club soda first if it isn't already — 10–15 minutes in the freezer, no longer."
     },

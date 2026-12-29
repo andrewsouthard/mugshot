@@ -21,6 +21,7 @@
   { "id": "orange", "name": "orange", "category": "fruit" },
   { "id": "rosemary", "name": "rosemary", "category": "herb" },
   { "id": "red-wine-vinegar", "name": "red wine vinegar", "category": "vinegar" },
+  { "id": "apple-cider-vinegar", "name": "apple cider vinegar", "category": "vinegar" },
   { "id": "black-pepper", "name": "black pepper", "category": "seasoning" },
   { "id": "black-tea", "name": "black tea", "category": "tea" },
   { "id": "club-soda", "name": "club soda", "category": "mixer" },
