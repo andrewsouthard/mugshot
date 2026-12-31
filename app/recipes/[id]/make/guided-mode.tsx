@@ -259,18 +259,6 @@ export function GuidedMode({ recipe }: { recipe: ResolvedRecipe }) {
   }, [lastClockStep, recipe.steps.length, goTo, update]);
 
   const lastStage = stages[stages.length - 1];
-  const pourAutoRemainingMs =
-    inPourStage &&
-    autoAdvance === "auto" &&
-    session?.brewClock !== undefined &&
-    lastStage !== undefined
-      ? Math.max(
-          0,
-          lastStage.atSeconds * 1000 +
-            AUTO_ADVANCE_DELAY_MS -
-            elapsedMs(session.brewClock, now),
-        )
-      : null;
   useEffect(() => {
     if (
       !inPourStage ||
@@ -392,7 +380,6 @@ export function GuidedMode({ recipe }: { recipe: ResolvedRecipe }) {
             session={session}
             now={now}
             options={options}
-            autoRemainingMs={pourAutoRemainingMs}
             onStart={startClock}
             onBack={back}
             onContinue={continueFromPour}
@@ -812,7 +799,6 @@ function PourScreen({
   session,
   now,
   options,
-  autoRemainingMs,
   onStart,
   onBack,
   onContinue,
@@ -821,7 +807,6 @@ function PourScreen({
   session: Session;
   now: number;
   options: DisplayOptions;
-  autoRemainingMs: number | null;
   onStart: () => void;
   onBack: () => void;
   onContinue: () => void;
@@ -838,219 +823,105 @@ function PourScreen({
   if (!current || !recipe.brewClock) return null;
 
   const isBloom = current.step.startsClock === true;
-  const lateSeconds =
-    started && !isBloom && elapsed > current.atSeconds
-      ? elapsed - current.atSeconds
-      : 0;
-  const nextInSeconds =
-    started && next ? Math.max(0, next.atSeconds - elapsed) : null;
-  const autoSeconds =
-    finalStage && autoRemainingMs !== null
-      ? Math.ceil(autoRemainingMs / 1000)
-      : null;
+  const isDrainPhase = finalStage && started && elapsed >= lastStage.atSeconds;
+
   const finish = recipe.brewClock.finishSeconds;
   const finishEnd =
     finish === undefined ? 0 : typeof finish === "number" ? finish : finish[1];
-  const scheduleEnd = Math.max(lastStage?.atSeconds ?? 0, finishEnd, 1);
-  const progress = Math.min(100, (elapsed / scheduleEnd) * 100);
-  const nextRecipeStep =
-    lastStage !== undefined ? recipe.steps[lastStage.stepIndex + 1] : undefined;
+  const totalBrewTime = Math.max(lastStage?.atSeconds ?? 0, finishEnd, 1);
+
+  const stepDuration = next ? next.atSeconds - current.atSeconds : 
+    isDrainPhase ? finishEnd - current.atSeconds : 60;
+
+  const stepElapsed = started ? elapsed - current.atSeconds : 0;
+  const stepProgress = started ? Math.min(1, Math.max(0, stepElapsed / stepDuration)) : 0;
+  const brewProgress = started ? Math.min(1, elapsed / totalBrewTime) : 0;
+
+  const STEP_CIRCUMFERENCE = 2 * Math.PI * 70;
+  const BREW_CIRCUMFERENCE = 2 * Math.PI * 75;
+  const stepOffset = STEP_CIRCUMFERENCE * (1 - stepProgress);
+  const brewOffset = BREW_CIRCUMFERENCE * (1 - brewProgress);
+
+  const angle = stepProgress * 360 - 90;
+  const radius = 70;
+  const cx = 80 + radius * Math.cos(angle * Math.PI / 180);
+  const cy = 80 + radius * Math.sin(angle * Math.PI / 180);
+
+  const targetText = current.step.target
+    ? formatTarget(current.step.target, recipe.ingredients, options)
+    : "—";
+
+  const unifiedTimer = isDrainPhase
+    ? formatDuration(elapsed)
+    : `${formatDuration(Math.max(0, stepElapsed))} / ${formatDuration(stepDuration)}`;
+  const timerContext = isDrainPhase ? "brew time" : "step progress";
+  const timerColor = isDrainPhase ? "text-ink" : "text-brand";
+
+  const stepRingColor = stepProgress >= 1 ? "text-success" :
+    stepProgress > 0.8 ? "text-warning" : "text-brand";
 
   return (
     <>
       <Header recipe={recipe}>Pour</Header>
-      <Progress
-        value={progress}
-        aria-label="Brew progress"
-        className="shrink-0 rounded-none"
-      />
-      <BrewClockBar
-        clock={recipe.brewClock}
-        state={session.brewClock}
-        now={now}
-      />
       <main className="flex flex-1 flex-col overflow-y-auto px-4 py-6 sm:px-6">
-        <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
-          <section
-            aria-labelledby="current-pour"
-            className="rounded-card bg-brand-wash p-5 sm:p-6"
-          >
-            <div aria-live="polite">
-              <div className="flex items-center justify-between gap-3">
-                <h1 id="current-pour" className="eyebrow">
-                  {isBloom ? "Bloom" : "Pour now"}
-                </h1>
-                <span className="measure text-sm text-ink-muted">
-                  Scheduled {formatDuration(current.atSeconds)}
-                </span>
+        <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-6">
+          <section aria-labelledby="current-pour" className="w-full">
+            <div aria-live="polite" className="relative mx-auto" style={{ width: 'clamp(180px, 45vw, 240px)', height: 'clamp(180px, 45vw, 240px)' }}>
+              <svg className="w-full h-full transform -rotate-90" viewBox="0 0 160 160" aria-hidden="true">
+                <circle cx="80" cy="80" r="75" fill="none" stroke="currentColor" strokeWidth="2" strokeOpacity="0.3" className="text-line" />
+                <circle
+                  id="brewRing"
+                  cx="80" cy="80" r="75"
+                  fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+                  strokeDasharray={BREW_CIRCUMFERENCE}
+                  strokeDashoffset={brewOffset}
+                  className="text-ink-muted"
+                  style={{ transition: 'stroke-dashoffset 0.5s ease', strokeOpacity: 0.4 }}
+                />
+                <circle cx="80" cy="80" r="70" fill="none" stroke="currentColor" strokeWidth="10" className="text-line" />
+                <circle
+                  id="stepRing"
+                  cx="80" cy="80" r="70"
+                  fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round"
+                  strokeDasharray={STEP_CIRCUMFERENCE}
+                  strokeDashoffset={stepOffset}
+                  className={cn(stepRingColor, 'drop-shadow-[0_4px_20px_rgba(34,211,228,0.25)]')}
+                  style={{ transition: 'stroke-dashoffset 0.2s ease', filter: 'drop-shadow(0 4px 20px rgba(34,211,228,0.25))' }}
+                />
+                <circle
+                  id="positionDot"
+                  cx={cx} cy={cy} r="6"
+                  fill="currentColor"
+                  className="text-brand"
+                  style={{ filter: 'drop-shadow(0 0 8px rgba(34,211,228,0.6))' }}
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <p className="mono" style={{ fontSize: 'clamp(3.5rem, 9vw, 5rem)', fontWeight: 700, lineHeight: 1, letterSpacing: '-0.03em' }}>
+                  {targetText}
+                </p>
               </div>
-              {current.step.target && (
-                <p className="measure mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
-                  {formatTarget(
-                    current.step.target,
-                    recipe.ingredients,
-                    options,
-                  )}
-                </p>
-              )}
-              <p
-                className={cn(
-                  "leading-snug",
-                  current.step.target
-                    ? "mt-3 text-lg"
-                    : "mt-3 text-2xl font-bold tracking-tight",
-                )}
-              >
-                {renderStepText(current.step.text, recipe.ingredients, options)}
-              </p>
-              {!started && (
-                <p className="measure mt-3 text-sm text-ink-muted">
-                  Start the timer as you pour the bloom.
-                </p>
-              )}
             </div>
-            {lateSeconds > 0 && (
-              <p className="measure mt-3 text-sm font-medium text-warning">
-                {lateSeconds}s past scheduled time
+
+            <div className="text-center mt-4">
+              <p className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface border border-line text-xs font-semibold uppercase tracking-wider mb-2">
+                <span className={cn('size-2 rounded-full bg-brand', stepProgress >= 1 && !isDrainPhase ? '' : 'animate-pulse')} />
+                <span>{isBloom ? "Bloom" : isDrainPhase ? "Drain" : `Pour ${activeIndex}`}</span>
               </p>
-            )}
+              <p id="unifiedTimer" className={cn('mono text-xl font-bold', timerColor)}>
+                {unifiedTimer}
+              </p>
+              <p className="text-xs font-medium text-ink-muted mt-1">{timerContext}</p>
+            </div>
           </section>
 
-          {next ? (
-            <section
-              aria-labelledby="next-pour"
-              className="flex items-center justify-between gap-4 rounded-card border border-line bg-surface p-4 sm:p-5"
-            >
-              <div className="min-w-0">
-                <p id="next-pour" className="eyebrow">
-                  Next pour
-                </p>
-                <p className="measure mt-2 text-lg font-semibold">
-                  {next.step.target
-                    ? formatTarget(next.step.target, recipe.ingredients, options)
-                    : renderStepText(
-                        next.step.text,
-                        recipe.ingredients,
-                        options,
-                      )}
-                </p>
-                <p className="measure mt-1 text-sm text-ink-muted">
-                  at {formatDuration(next.atSeconds)}
-                </p>
-              </div>
-              {nextInSeconds !== null && (
-                <div className="shrink-0 text-right">
-                  <p className="measure text-3xl font-semibold tabular-nums">
-                    {nextInSeconds}s
-                  </p>
-                  <p className="text-xs text-ink-muted">until next pour</p>
-                </div>
-              )}
-            </section>
-          ) : started && nextRecipeStep ? (
-            <section
-              aria-labelledby="after-pours"
-              className="rounded-card border border-dashed border-line bg-surface p-4 sm:p-5"
-            >
-              <p id="after-pours" className="eyebrow">
-                Up next
-              </p>
-              <p className="measure mt-2 leading-snug">
-                {renderStepText(
-                  nextRecipeStep.text,
-                  recipe.ingredients,
-                  options,
-                )}
-              </p>
-            </section>
-          ) : started ? (
-            <p className="rounded-card border border-dashed border-line bg-surface p-4 text-sm text-ink-muted">
-              Last pour complete. Continue when the coffee is ready to drain.
-            </p>
-          ) : null}
-
-          <section aria-labelledby="pour-timeline">
-            <h2 id="pour-timeline" className="eyebrow">
-              Pour timeline
-            </h2>
-            <ol className="mt-3 overflow-hidden rounded-card border border-line bg-surface">
-              {stages.map((stage, index) => {
-                const state =
-                  index < activeIndex
-                    ? "done"
-                    : index === activeIndex
-                      ? "now"
-                      : index === activeIndex + 1
-                        ? "next"
-                        : "upcoming";
-                const status =
-                  !started && index === 0
-                    ? "Ready"
-                    : state === "done"
-                      ? "Done"
-                      : state === "now"
-                        ? "Now"
-                        : state === "next"
-                          ? "Next"
-                          : "";
-                return (
-                  <li
-                    key={stage.stepIndex}
-                    className={cn(
-                      "flex items-center gap-3 border-b border-line px-4 py-3 last:border-0",
-                      state === "now" && "bg-brand-wash",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "measure w-10 shrink-0 text-sm",
-                        state !== "now" && state !== "next"
-                          ? "text-ink-muted"
-                          : undefined,
-                      )}
-                    >
-                      {formatDuration(stage.atSeconds)}
-                    </span>
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "size-2 shrink-0 rounded-full",
-                        state === "done"
-                          ? "bg-ink-faint"
-                          : state === "now"
-                            ? "bg-brand"
-                            : "bg-line-strong/30",
-                      )}
-                    />
-                    <span
-                      className={cn(
-                        "min-w-0 flex-1 text-sm",
-                        state === "upcoming" && "text-ink-muted",
-                      )}
-                    >
-                      {stage.step.target
-                        ? `${stage.step.startsClock ? "Bloom" : "Pour"} · ${formatTarget(stage.step.target, recipe.ingredients, options)}`
-                        : renderStepText(
-                            stage.step.text,
-                            recipe.ingredients,
-                            options,
-                          )}
-                    </span>
-                    <span
-                      className={cn(
-                        "measure shrink-0 text-xs",
-                        state === "now"
-                          ? "font-medium text-brand-strong"
-                          : "text-ink-muted",
-                      )}
-                    >
-                      {status}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
+          <p
+            id="instruction"
+            className="text-center text-base leading-relaxed max-w-md mx-auto opacity-0 transition-opacity duration-300"
+            style={{ minHeight: '1.5em', color: 'var(--fg)' }}
+          >
+            {started ? renderStepText(current.step.text, recipe.ingredients, options) : 'Start the timer as you pour the bloom.'}
+          </p>
         </div>
       </main>
       <Footer>
@@ -1067,21 +938,17 @@ function PourScreen({
             </Button>
             <Button size="lg" className={BIG_BUTTON} onClick={onStart}>
               <PlayIcon data-icon="inline-start" />
-              Start bloom timer
+              Start timer
             </Button>
           </>
         ) : (
           <Button
             size="lg"
             className={BIG_BUTTON}
-            disabled={!finalStage}
-            onClick={onContinue}
+            onClick={isDrainPhase ? onContinue : () => {}}
+            disabled={!isDrainPhase}
           >
-            {!finalStage
-              ? "Continue after final pour"
-              : autoSeconds !== null && autoSeconds > 0
-                ? `Continue in ${autoSeconds}s`
-                : "Continue"}
+            {isDrainPhase ? 'Continue' : 'Pour in progress…'}
             <ChevronRightIcon data-icon="inline-end" />
           </Button>
         )}
