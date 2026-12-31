@@ -205,10 +205,13 @@ export function GuidedMode({ recipe }: { recipe: ResolvedRecipe }) {
       });
     };
     tick();
-    const interval = setInterval(tick, 250);
+    let frame = requestAnimationFrame(function loop() {
+      tick();
+      frame = requestAnimationFrame(loop);
+    });
     document.addEventListener("visibilitychange", tick);
     return () => {
-      clearInterval(interval);
+      cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", tick);
     };
   }, [ticking, recipe, update, stages, firstClockStep, lastClockStep]);
@@ -813,7 +816,8 @@ function PourScreen({
 }) {
   const stages = brewStages(recipe);
   const started = session.brewClock !== undefined;
-  const elapsed = elapsedSeconds(session.brewClock, now);
+  // Fractional seconds so the ring and dot animate smoothly every frame.
+  const elapsed = started ? elapsedMs(session.brewClock, now) / 1000 : 0;
   const activeIndex = brewStageIndex(stages, elapsed);
   const current = stages[activeIndex];
   const next = stages[activeIndex + 1];
@@ -844,7 +848,6 @@ function PourScreen({
     : lastPourEnd;
   const drainEnd = finishEnd > drainStart ? finishEnd : drainStart + DEFAULT_DRAIN_SECONDS;
   const drainDuration = drainEnd - drainStart;
-  const totalBrewTime = Math.max(drainEnd, finishEnd, 1);
   const isDrainPhase = finalStage && started && elapsed >= drainStart;
 
   const stepDuration = next
@@ -855,12 +858,9 @@ function PourScreen({
 
   const stepElapsed = started ? elapsed - current.atSeconds : 0;
   const stepProgress = started ? Math.min(1, Math.max(0, stepElapsed / stepDuration)) : 0;
-  const brewProgress = started ? Math.min(1, elapsed / totalBrewTime) : 0;
 
   const STEP_CIRCUMFERENCE = 2 * Math.PI * 70;
-  const BREW_CIRCUMFERENCE = 2 * Math.PI * 75;
   const stepOffset = STEP_CIRCUMFERENCE * (1 - stepProgress);
-  const brewOffset = BREW_CIRCUMFERENCE * (1 - brewProgress);
 
   // The SVG itself is rotated -90deg, so angles are in unrotated SVG space.
   const angle = stepProgress * 360;
@@ -873,8 +873,8 @@ function PourScreen({
     : null;
 
   const unifiedTimer = isDrainPhase
-    ? formatDuration(elapsed)
-    : `${formatDuration(Math.max(0, stepElapsed))} / ${formatDuration(stepDuration)}`;
+    ? formatDuration(Math.floor(elapsed))
+    : `${formatDuration(Math.floor(Math.max(0, stepElapsed)))} / ${formatDuration(Math.floor(stepDuration))}`;
   const timerContext = isDrainPhase ? "brew time" : "step progress";
   const timerColor = isDrainPhase ? "text-ink" : "text-brand";
 
@@ -889,16 +889,6 @@ function PourScreen({
           <section aria-labelledby="current-pour" className="w-full">
             <div aria-live="polite" className="relative mx-auto" style={{ width: 'clamp(180px, 45vw, 240px)', height: 'clamp(180px, 45vw, 240px)' }}>
               <svg className="w-full h-full transform -rotate-90" viewBox="0 0 160 160" aria-hidden="true">
-                <circle cx="80" cy="80" r="75" fill="none" stroke="currentColor" strokeWidth="2" strokeOpacity="0.3" className="text-line" />
-                <circle
-                  id="brewRing"
-                  cx="80" cy="80" r="75"
-                  fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
-                  strokeDasharray={BREW_CIRCUMFERENCE}
-                  strokeDashoffset={brewOffset}
-                  className="text-ink-muted"
-                  style={{ transition: 'stroke-dashoffset 0.5s ease', strokeOpacity: 0.4 }}
-                />
                 <circle cx="80" cy="80" r="70" fill="none" stroke="currentColor" strokeWidth="10" className="text-line" />
                 <circle
                   id="stepRing"
@@ -906,8 +896,7 @@ function PourScreen({
                   fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round"
                   strokeDasharray={STEP_CIRCUMFERENCE}
                   strokeDashoffset={stepOffset}
-                  className={cn(stepRingColor, 'drop-shadow-[0_4px_20px_rgba(34,211,228,0.25)]')}
-                  style={{ transition: 'stroke-dashoffset 0.2s ease', filter: 'drop-shadow(0 4px 20px rgba(34,211,228,0.25))' }}
+                  className={stepRingColor}
                 />
                 <circle
                   id="positionDot"
@@ -919,7 +908,7 @@ function PourScreen({
               </svg>
               {targetText && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                  <p className="mono" style={{ fontSize: 'clamp(3.5rem, 9vw, 5rem)', fontWeight: 700, lineHeight: 1, letterSpacing: '-0.03em' }}>
+                  <p className="mono" style={{ fontSize: 'clamp(1.5rem, 5vw, 2rem)', fontWeight: 700, lineHeight: 1.1, letterSpacing: '-0.03em' }}>
                     {targetText}
                   </p>
                 </div>
@@ -940,7 +929,7 @@ function PourScreen({
 
           <p
             id="instruction"
-            className="text-center text-base leading-relaxed max-w-md mx-auto opacity-0 transition-opacity duration-300"
+            className="text-center text-base leading-relaxed max-w-md mx-auto"
             style={{ minHeight: '1.5em', color: 'var(--fg)' }}
           >
             {started ? renderStepText(current.step.text, recipe.ingredients, options) : 'Start the timer as you pour the bloom.'}
