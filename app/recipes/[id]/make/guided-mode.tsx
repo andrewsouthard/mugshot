@@ -823,15 +823,35 @@ function PourScreen({
   if (!current || !recipe.brewClock) return null;
 
   const isBloom = current.step.startsClock === true;
-  const isDrainPhase = finalStage && started && elapsed >= lastStage.atSeconds;
 
   const finish = recipe.brewClock.finishSeconds;
+  const finishStart =
+    finish === undefined ? undefined : typeof finish === "number" ? finish : finish[0];
   const finishEnd =
     finish === undefined ? 0 : typeof finish === "number" ? finish : finish[1];
-  const totalBrewTime = Math.max(lastStage?.atSeconds ?? 0, finishEnd, 1);
 
-  const stepDuration = next ? next.atSeconds - current.atSeconds : 
-    isDrainPhase ? finishEnd - current.atSeconds : 60;
+  // Each pour lasts until the next one is scheduled. The last pour is given
+  // its own short window before the drain phase; recipes with a finish window
+  // drain up to it, otherwise allow a minute so no duration can go negative.
+  const DEFAULT_LAST_POUR_SECONDS = 15;
+  const DEFAULT_DRAIN_SECONDS = 60;
+  const lastPourEnd = Math.max(
+    (lastStage?.atSeconds ?? 0) + DEFAULT_LAST_POUR_SECONDS,
+    finishStart ?? 0,
+  );
+  const drainStart = finishStart !== undefined && finishStart > lastStage.atSeconds
+    ? finishStart
+    : lastPourEnd;
+  const drainEnd = finishEnd > drainStart ? finishEnd : drainStart + DEFAULT_DRAIN_SECONDS;
+  const drainDuration = drainEnd - drainStart;
+  const totalBrewTime = Math.max(drainEnd, finishEnd, 1);
+  const isDrainPhase = finalStage && started && elapsed >= drainStart;
+
+  const stepDuration = next
+    ? next.atSeconds - current.atSeconds
+    : isDrainPhase
+      ? Math.max(1, drainDuration)
+      : Math.max(1, drainStart - current.atSeconds);
 
   const stepElapsed = started ? elapsed - current.atSeconds : 0;
   const stepProgress = started ? Math.min(1, Math.max(0, stepElapsed / stepDuration)) : 0;
@@ -842,14 +862,15 @@ function PourScreen({
   const stepOffset = STEP_CIRCUMFERENCE * (1 - stepProgress);
   const brewOffset = BREW_CIRCUMFERENCE * (1 - brewProgress);
 
-  const angle = stepProgress * 360 - 90;
+  // The SVG itself is rotated -90deg, so angles are in unrotated SVG space.
+  const angle = stepProgress * 360;
   const radius = 70;
   const cx = 80 + radius * Math.cos(angle * Math.PI / 180);
   const cy = 80 + radius * Math.sin(angle * Math.PI / 180);
 
   const targetText = current.step.target
     ? formatTarget(current.step.target, recipe.ingredients, options)
-    : "—";
+    : null;
 
   const unifiedTimer = isDrainPhase
     ? formatDuration(elapsed)
@@ -896,11 +917,13 @@ function PourScreen({
                   style={{ filter: 'drop-shadow(0 0 8px rgba(34,211,228,0.6))' }}
                 />
               </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <p className="mono" style={{ fontSize: 'clamp(3.5rem, 9vw, 5rem)', fontWeight: 700, lineHeight: 1, letterSpacing: '-0.03em' }}>
-                  {targetText}
-                </p>
-              </div>
+              {targetText && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <p className="mono" style={{ fontSize: 'clamp(3.5rem, 9vw, 5rem)', fontWeight: 700, lineHeight: 1, letterSpacing: '-0.03em' }}>
+                    {targetText}
+                  </p>
+                </div>
+              )}
             </div>
 
             <div className="text-center mt-4">
