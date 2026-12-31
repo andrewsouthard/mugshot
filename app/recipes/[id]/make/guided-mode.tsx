@@ -6,6 +6,7 @@ import {
   PauseIcon,
   PlayIcon,
   RotateCcwIcon,
+  SquareIcon,
   TargetIcon,
   XIcon,
 } from "lucide-react";
@@ -261,6 +262,24 @@ export function GuidedMode({ recipe }: { recipe: ResolvedRecipe }) {
     else update((s) => ({ ...s, phase: "done" }));
   }, [lastClockStep, recipe.steps.length, goTo, update]);
 
+  const toggleBrewPause = useCallback(() => {
+    const time = Date.now();
+    update((s) =>
+      s.brewClock
+        ? {
+            ...s,
+            brewClock: isRunning(s.brewClock)
+              ? pauseTimer(s.brewClock, time)
+              : startTimer(s.brewClock, time),
+          }
+        : s,
+    );
+  }, [update]);
+
+  const stopBrew = useCallback(() => {
+    update((s) => ({ ...s, brewClock: undefined, brewAlertedStep: undefined }));
+  }, [update]);
+
   const lastStage = stages[stages.length - 1];
   useEffect(() => {
     if (
@@ -386,6 +405,8 @@ export function GuidedMode({ recipe }: { recipe: ResolvedRecipe }) {
             onStart={startClock}
             onBack={back}
             onContinue={continueFromPour}
+            onTogglePause={toggleBrewPause}
+            onStop={stopBrew}
           />
         ) : (
           <StepScreen
@@ -805,6 +826,8 @@ function PourScreen({
   onStart,
   onBack,
   onContinue,
+  onTogglePause,
+  onStop,
 }: {
   recipe: ResolvedRecipe;
   session: Session;
@@ -813,6 +836,8 @@ function PourScreen({
   onStart: () => void;
   onBack: () => void;
   onContinue: () => void;
+  onTogglePause: () => void;
+  onStop: () => void;
 }) {
   const stages = brewStages(recipe);
   const started = session.brewClock !== undefined;
@@ -877,9 +902,9 @@ function PourScreen({
     : `${formatDuration(Math.floor(Math.max(0, stepElapsed)))} / ${formatDuration(Math.floor(stepDuration))}`;
   const timerContext = isDrainPhase ? "brew time" : "step progress";
   const timerColor = isDrainPhase ? "text-ink" : "text-brand";
+  const running = isRunning(session.brewClock);
 
-  const stepRingColor = stepProgress >= 1 ? "text-success" :
-    stepProgress > 0.8 ? "text-warning" : "text-brand";
+  const stepRingColor = stepProgress >= 1 ? "text-success" : "text-brand";
 
   return (
     <>
@@ -917,13 +942,15 @@ function PourScreen({
 
             <div className="text-center mt-4">
               <p className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface border border-line text-xs font-semibold uppercase tracking-wider mb-2">
-                <span className={cn('size-2 rounded-full bg-brand', stepProgress >= 1 && !isDrainPhase ? '' : 'animate-pulse')} />
+                <span className={cn('size-2 rounded-full bg-brand', running && !(stepProgress >= 1 && !isDrainPhase) ? 'animate-pulse' : '')} />
                 <span>{isBloom ? "Bloom" : isDrainPhase ? "Drain" : `Pour ${activeIndex}`}</span>
               </p>
               <p id="unifiedTimer" className={cn('mono text-xl font-bold', timerColor)}>
                 {unifiedTimer}
               </p>
-              <p className="text-xs font-medium text-ink-muted mt-1">{timerContext}</p>
+              <p className="text-xs font-medium text-ink-muted mt-1">
+                {!started ? "step progress" : running ? timerContext : "paused"}
+              </p>
             </div>
           </section>
 
@@ -953,16 +980,46 @@ function PourScreen({
               Start timer
             </Button>
           </>
+        ) : isDrainPhase ? (
+          <>
+            <Button
+              variant="outline"
+              size="lg"
+              className={BIG_BUTTON}
+              onClick={onTogglePause}
+            >
+              {running ? (
+                <PauseIcon data-icon="inline-start" />
+              ) : (
+                <PlayIcon data-icon="inline-start" />
+              )}
+              {running ? "Pause" : "Resume"}
+            </Button>
+            <Button size="lg" className={BIG_BUTTON} onClick={onContinue}>
+              Continue
+              <ChevronRightIcon data-icon="inline-end" />
+            </Button>
+          </>
         ) : (
-          <Button
-            size="lg"
-            className={BIG_BUTTON}
-            onClick={isDrainPhase ? onContinue : () => {}}
-            disabled={!isDrainPhase}
-          >
-            {isDrainPhase ? 'Continue' : 'Pour in progress…'}
-            <ChevronRightIcon data-icon="inline-end" />
-          </Button>
+          <>
+            <Button
+              variant="outline"
+              size="lg"
+              className={BIG_BUTTON}
+              onClick={onStop}
+            >
+              <SquareIcon data-icon="inline-start" />
+              Stop
+            </Button>
+            <Button size="lg" className={BIG_BUTTON} onClick={onTogglePause}>
+              {running ? (
+                <PauseIcon data-icon="inline-start" />
+              ) : (
+                <PlayIcon data-icon="inline-start" />
+              )}
+              {running ? "Pause" : "Resume"}
+            </Button>
+          </>
         )}
       </Footer>
     </>
